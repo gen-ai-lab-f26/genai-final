@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stand — Prototype</title>
+<style>
+  :root {
+    --bg: #f6f3ec; --panel: #fffdf8; --ink: #23201b; --muted: #6f685c;
+    --line: #ddd5c6; --accent: #8a3b12; --accent-soft: #f3e2d6;
+    --ok: #2f6b3a; --ok-soft: #dcebdc; --warn: #9a6b00; --warn-soft: #f6ebc9;
+    --ai: #3d4f8a; --ai-soft: #e1e6f5; --rec: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1a1815; --panel: #24211d; --ink: #ece6da; --muted: #a39b8c;
+      --line: #3a352e; --accent: #e08a55; --accent-soft: #3a2a1f;
+      --ok: #7cc28a; --ok-soft: #1f3324; --warn: #e3b64a; --warn-soft: #3a3119;
+      --ai: #9fb1ec; --ai-soft: #262c42; --rec: #ef6b62;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+    border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 18px; letter-spacing: .02em; }
+  .brand span { color: var(--accent); }
+  .piece { color: var(--muted); }
+  .piece b { color: var(--ink); font-weight: 600; }
+  .spacer { flex: 1; }
+  .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.rec { background: var(--rec); border-color: var(--rec); color: #fff; }
+  .btn.small { padding: 3px 8px; font-size: 12px; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .badge.ai { background: var(--ai-soft); color: var(--ai); }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 16px 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 12px 16px; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .card h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+
+  /* Score */
+  .score { padding: 14px 16px; }
+  .score-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .legend { font-size: 12px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .system { position: relative; margin: 6px 0 22px; }
+  .system svg { width: 100%; height: 64px; display: block; overflow: visible; }
+  .measures { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); }
+  .m { position: relative; border: 0; background: transparent; padding: 0; height: 64px; }
+  .m:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .m.sel { background: color-mix(in srgb, var(--accent) 16%, transparent); outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+  .m .num { position: absolute; top: -2px; left: 3px; font-size: 10px; color: var(--muted); }
+  .m .letter { position: absolute; top: -18px; left: 0; font-weight: 700; font-size: 12px;
+    border: 1.5px solid var(--ink); padding: 0 4px; border-radius: 3px; background: var(--panel); }
+  .m .pins { position: absolute; bottom: -14px; left: 3px; display: flex; gap: 3px; }
+  .pin { width: 9px; height: 9px; border-radius: 50%; }
+  .pin.teacher { background: var(--accent); }
+  .pin.ensemble { background: var(--ok); }
+  .pin.open { background: var(--warn); }
+  .pin.context { background: var(--ai); }
+  .section-label { font-size: 11px; color: var(--muted); margin: 0 0 2px; }
+
+  .measure-detail { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; }
+  .note { display: flex; gap: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 6px; align-items: flex-start; }
+  .note .where { font-weight: 700; min-width: 64px; font-variant-numeric: tabular-nums; }
+  .note .src { font-size: 12px; color: var(--muted); }
+  .note.ctx { border-style: dashed; border-color: var(--ai); }
+
+  /* Side */
+  aside { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .tools { padding: 14px 16px; }
+  .metro { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .bpm { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 72px; }
+  .beat { width: 14px; height: 14px; border-radius: 50%; background: var(--line); transition: background .05s; }
+  .beat.on { background: var(--accent); }
+  .preset { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); }
+  .tuner { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  .tuner .btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .tab { flex: 1; border: 0; background: transparent; padding: 10px 6px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+  .tab .count { font-size: 11px; background: var(--accent); color: #fff; border-radius: 99px; padding: 0 6px; margin-left: 4px; }
+  .pane { padding: 14px 16px; max-height: 560px; overflow: auto; }
+  .empty { color: var(--muted); text-align: center; padding: 24px 0; }
+  .review { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .review .quote { font-size: 12px; color: var(--muted); font-style: italic; margin: 4px 0 8px; }
+  .review .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .review textarea { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px; margin: 6px 0; }
+  .review select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .check input { margin-top: 3px; }
+  .check.done span { text-decoration: line-through; color: var(--muted); }
+  .ask input { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .hint { font-size: 12px; color: var(--muted); margin: 6px 0 10px; }
+
+  .recbar { display: none; align-items: center; gap: 12px; padding: 10px 20px; background: var(--rec); color: #fff; }
+  .recbar.show { display: flex; }
+  .pulse { width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: p 1s infinite; }
+  @keyframes p { 50% { opacity: .2; } }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .proto { font-size: 11px; color: var(--muted); text-align: center; padding: 0 0 20px; }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">St<span>a</span>nd</div>
+  <div class="piece"><b>Beethoven — String Quartet Op. 18 No. 1</b> · I. Allegro con brio · Violin I</div>
+  <div class="spacer"></div>
+  <label class="legend" style="gap:6px;align-items:center"><input type="checkbox" id="ctxToggle"> Show theory/history context <span class="badge ai">AI</span></label>
+  <button class="btn rec" id="recBtn">● Record lesson / rehearsal</button>
+</header>
+<div class="recbar" id="recBar">
+  <div class="pulse"></div>
+  <div>Recording <b id="recKind">Quartet rehearsal</b> · <span id="recTime">00:00</span></div>
+  <div class="spacer"></div>
+  <button class="btn small" style="color:#fff;border-color:#fff8;background:transparent" id="stopBtn">Stop &amp; process</button>
+</div>
+
+<main>
+  <section class="card score">
+    <div class="score-head">
+      <h3>Score</h3>
+      <div class="spacer"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--accent)"></i>Teacher</span>
+        <span><i class="dot" style="background:var(--ok)"></i>Ensemble decision</span>
+        <span><i class="dot" style="background:var(--warn)"></i>Open question</span>
+        <span><i class="dot" style="background:var(--ai)"></i>AI context</span>
+      </div>
+    </div>
+    <div id="score"></div>
+    <div class="measure-detail" id="detail"></div>
+  </section>
+
+  <aside>
+    <section class="card tools">
+      <h3>Metronome · <span id="passageName">Opening</span></h3>
+      <div class="metro">
+        <button class="btn small" id="minus" aria-label="Slower">−</button>
+        <div class="bpm" id="bpm">120</div>
+        <button class="btn small" id="plus" aria-label="Faster">+</button>
+        <button class="btn primary" id="playBtn">Start</button>
+        <div class="beat" id="beat"></div>
+      </div>
+      <div class="preset" id="presetInfo"></div>
+      <div class="bar"><i id="progress"></i></div>
+      <div class="tuner">
+        <span class="legend">Tuner · A=<b id="aref">442</b></span>
+        <button class="btn small tone" data-s="G">G</button>
+        <button class="btn small tone" data-s="D">D</button>
+        <button class="btn small tone" data-s="A">A</button>
+        <button class="btn small tone" data-s="E">E</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="practice">Practice</button>
+        <button class="tab" data-tab="review">Review<span class="count" id="reviewCount" hidden>0</span></button>
+        <button class="tab" data-tab="ensemble">Quartet</button>
+        <button class="tab" data-tab="ask">Ask</button>
+      </div>
+      <div class="pane" id="pane"></div>
+    </section>
+  </aside>
+</main>
+<div class="proto">Prototype. The recording, transcription and AI extraction are simulated with sample data, and the “Ask” search matches keywords.</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Sample data ----------
+const TOTAL = 176, PER_ROW = 8;
+const LETTERS = { 21: 'A', 41: 'B', 57: 'C', 84: 'D', 115: 'E', 141: 'F' };
+const SECTIONS = { 1: 'Exposition', 115: 'Development', 141: 'Recapitulation (excerpt)' };
+const PASSAGES = [
+  { id: 'open', name: 'Opening', from: 1, to: 20, bpm: 120, target: 138 },
+  { id: 'A', name: 'Letter A', from: 21, to: 40, bpm: 116, target: 138 },
+  { id: 'B', name: 'Letter B', from: 41, to: 56, bpm: 126, target: 138 },
+  { id: 'C', name: 'Letter C (2nd theme)', from: 57, to: 83, bpm: 100, target: 132 },
+  { id: 'D', name: 'Letter D', from: 84, to: 114, bpm: 112, target: 138 },
+  { id: 'E', name: 'Development', from: 115, to: 140, bpm: 108, target: 138 },
+  { id: 'F', name: 'Recapitulation', from: 141, to: 176, bpm: 120, target: 138 },
+];
+const SEED_NOTES = [
+  { m: 1, text: 'Unison opening: same bow placement as viola, upper half, not too heavy.', kind: 'ensemble', src: 'Rehearsal · Nov 20' },
+  { m: 13, text: 'fp, not sfz. The accent is in the left hand, not the bow.', kind: 'teacher', src: 'Lesson · Nov 24' },
+  { m: 29, text: 'Bow distribution: save bow on the slurred 8ths so the crescendo has room.', kind: 'teacher', src: 'Lesson · Nov 17' },
+  { m: 57, text: 'Second theme: less vibrato, let the line breathe.', kind: 'teacher', src: 'Lesson · Nov 24' },
+  { m: 84, text: 'Who leads the tempo change at D? Not settled.', kind: 'open', src: 'Rehearsal · Nov 20' },
+  { m: 101, text: 'Bowing: start up-bow so the sf lands on a down-bow.', kind: 'ensemble', src: 'Rehearsal · Nov 20' },
+  { m: 118, text: 'Bow distribution again: you run out of bow before the sf. Use less on the first two beats.', kind: 'teacher', src: 'Lesson · Nov 10' },
+];
+const CONTEXT = [
+  { m: 1, text: 'The opening motive (turn + leap) returns in almost every bar of the movement. Matching its articulation between parts helps the movement hold together.' },
+  { m: 57, text: 'Second theme group, in the dominant (C major).' },
+  { m: 115, text: 'Development begins and works the opening motive through several keys.' },
+  { m: 141, text: 'Recapitulation: opening material returns in F.' },
+];
+// What the "AI" extracts from the next simulated session.
+const EXTRACTED = [
+  { m: 41, text: 'Tempo at B: settle on ~132 for now; push to 138 next week.', kind: 'ensemble', tempo: { passage: 'B', bpm: 132 }, quote: '"...okay let’s just take B at like 132 for now and push it next week..."' },
+  { m: 64, text: 'Cello brings out the bass line here; everyone else drop to mp.', kind: 'ensemble', quote: '"...cello, that’s yours, everybody else get out of the way, mp..."' },
+  { m: null, candidates: [56, 84], text: 'Breathe together before the entrance; Violin I gives a visible upbeat.', kind: 'ensemble', quote: '"...from the pickup, let’s all breathe, and you give a bigger upbeat..."', ambiguous: true },
+  { m: 92, text: 'Spiccato or off-the-string for the 16ths? Try both next time.', kind: 'open', quote: '"...I don’t know, spiccato feels messy... let’s try both next week."' },
+  { m: 122, text: 'Intonation: the C# is high. Check it against the open A.', kind: 'teacher', quote: '"...your C sharp is creeping up again, check it against the A string..."' },
+];
+
+// ---------- State ----------
+const KEY = 'stand-proto-v1';
+let state = load() || {
+  notes: SEED_NOTES.map((n, i) => ({ ...n, id: 'n' + i, done: false })),
+  pending: [], bpm: Object.fromEntries(PASSAGES.map(p => [p.id, p.bpm])),
+  sessions: 3, processed: false, ctxConfirmed: {}, ctxDismissed: {}
+};
+let sel = 13, tab = 'practice', showCtx = false;
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const passageOf = m => PASSAGES.find(p => m >= p.from && m <= p.to);
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
+
+// ---------- Score ----------
+function staffSVG() {
+  let s = '<svg viewBox="0 0 800 64" preserveAspectRatio="none" aria-hidden="true">';
+  for (let i = 0; i < 5; i++) s += `<line x1="0" x2="800" y1="${16 + i * 8}" y2="${16 + i * 8}" stroke="currentColor" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  for (let i = 0; i <= 8; i++) s += `<line x1="${i * 100}" x2="${i * 100}" y1="16" y2="48" stroke="currentColor" stroke-opacity=".55" vector-effect="non-scaling-stroke"/>`;
+  return s + '</svg>';
+}
+function renderScore() {
+  let html = '';
+  for (let start = 1; start <= TOTAL; start += PER_ROW) {
+    const label = Object.entries(SECTIONS).find(([k]) => +k >= start && +k < start + PER_ROW);
+    if (label) html += `<div class="section-label">${label[1]}</div>`;
+    html += `<div class="system">${staffSVG()}<div class="measures">`;
+    for (let m = start; m < start + PER_ROW; m++) {
+      const notes = state.notes.filter(n => n.m === m);
+      const ctx = showCtx && CONTEXT.some(c => c.m === m && !state.ctxDismissed[m]);
+      const pins = notes.map(n => `<i class="pin ${n.kind}"></i>`).join('') + (ctx ? '<i class="pin context"></i>' : '');
+      html += `<button class="m ${m === sel ? 'sel' : ''}" data-m="${m}" aria-label="Measure ${m}">
+        ${LETTERS[m] ? `<span class="letter">${LETTERS[m]}</span>` : ''}
+        <span class="num">${m}</span><span class="pins">${pins}</span></button>`;
+    }
+    html += '</div></div>';
+  }
+  $('#score').innerHTML = html;
+  renderDetail();
+}
+function renderDetail() {
+  const p = passageOf(sel);
+  const notes = state.notes.filter(n => n.m === sel);
+  const ctx = showCtx ? CONTEXT.filter(c => c.m === sel && !state.ctxDismissed[c.m]) : [];
+  let h = `<h3>m. ${sel}${LETTERS[sel] ? ' · Letter ' + LETTERS[sel] : ''} · ${p.name}</h3><div style="margin-top:10px">`;
+  if (!notes.length && !ctx.length) h += '<div class="empty" style="padding:8px 0;text-align:left">No notes on this measure.</div>';
+  notes.forEach(n => h += noteRow(n));
+  ctx.forEach(c => h += `<div class="note ctx"><div class="where"><span class="badge ai">AI</span></div><div style="flex:1">${esc(c.text)}
+    <div class="src">${state.ctxConfirmed[c.m] ? 'Confirmed by you' : 'AI-generated context. Check it before you rely on it.'}</div>
+    ${state.ctxConfirmed[c.m] ? '' : `<div class="actions" style="margin-top:6px;display:flex;gap:6px"><button class="btn small" data-ctx-ok="${c.m}">Looks right</button><button class="btn small" data-ctx-no="${c.m}">Dismiss</button></div>`}</div></div>`);
+  $('#detail').innerHTML = h + '</div>';
+}
+function noteRow(n) {
+  const label = { teacher: '<span class="badge">Teacher</span>', ensemble: '<span class="badge ok">Quartet</span>', open: '<span class="badge warn">Open</span>' }[n.kind];
+  return `<div class="note"><div class="where">m. ${n.m}</div><div style="flex:1">${esc(n.text)}<div class="src">${label} ${esc(n.src)}</div></div></div>`;
+}
+
+// ---------- Metronome & tuner ----------
+let ac, timer, beatN = 0, playing = false;
+function audio() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); return ac; }
+function click(accent) {
+  const a = audio(), o = a.createOscillator(), g = a.createGain();
+  o.frequency.value = accent ? 1600 : 1000; g.gain.setValueAtTime(.3, a.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .05);
+  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .06);
+  const b = $('#beat'); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 80);
+}
+function curPassage() { return passageOf(sel); }
+function restart() { clearInterval(timer); if (!playing) return; beatN = 0;
+  timer = setInterval(() => click(beatN++ % 4 === 0), 60000 / state.bpm[curPassage().id]); }
+function renderMetro() {
+  const p = curPassage(), bpm = state.bpm[p.id];
+  $('#passageName').textContent = `${p.name} (mm. ${p.from}–${p.to})`;
+  $('#bpm').textContent = bpm;
+  $('#presetInfo').textContent = `Saved for this passage · goal ${p.target} for juries (${Math.round(bpm / p.target * 100)}% there)`;
+  $('#progress').style.width = Math.min(100, bpm / p.target * 100) + '%';
+  $('#playBtn').textContent = playing ? 'Stop' : 'Start';
+}
+function nudge(d) { const p = curPassage(); state.bpm[p.id] = Math.max(40, Math.min(220, state.bpm[p.id] + d)); save(); renderMetro(); restart(); }
+$('#minus').onclick = () => nudge(-2); $('#plus').onclick = () => nudge(2);
+$('#playBtn').onclick = () => { playing = !playing; renderMetro(); restart(); };
+let tone;
+document.querySelectorAll('.tone').forEach(b => b.onclick = () => {
+  const ratio = { G: 4 / 9, D: 2 / 3, A: 1, E: 3 / 2 }[b.dataset.s];
+  if (tone) { tone.o.stop(); tone.b.classList.remove('on'); const same = tone.b === b; tone = null; if (same) return; }
+  const a = audio(), o = a.createOscillator(), g = a.createGain();
+  o.type = 'triangle'; o.frequency.value = 442 * ratio; g.gain.value = .15;
+  o.connect(g).connect(a.destination); o.start(); b.classList.add('on'); tone = { o, b };
+});
+
+// ---------- Side panel ----------
+function renderPane() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  const rc = $('#reviewCount'); rc.hidden = !state.pending.length; rc.textContent = state.pending.length;
+  const pane = $('#pane');
+  if (tab === 'practice') {
+    const todo = state.notes.filter(n => n.kind === 'teacher').sort((a, b) => a.done - b.done || a.m - b.m);
+    const slow = PASSAGES.map(p => ({ p, pct: state.bpm[p.id] / p.target })).sort((a, b) => a.pct - b.pct).slice(0, 2);
+    pane.innerHTML = `<h3>Today's plan</h3><p class="hint">Built from unresolved lesson notes and the passages furthest from tempo.</p>
+      ${slow.map(s => `<div class="check"><input type="checkbox" disabled><span><b>${s.p.name}</b>: metronome ${state.bpm[s.p.id]} → ${s.p.target}, in +4 steps
+        <button class="btn small" data-go="${s.p.from}">Go</button></span></div>`).join('')}
+      <h3 style="margin-top:16px">From lessons</h3>
+      ${todo.map(n => `<label class="check ${n.done ? 'done' : ''}"><input type="checkbox" data-done="${n.id}" ${n.done ? 'checked' : ''}>
+        <span><b>m. ${n.m}</b> ${esc(n.text)} <span class="src" style="color:var(--muted);font-size:12px">· ${esc(n.src)}</span></span></label>`).join('')}`;
+  } else if (tab === 'review') {
+    if (!state.pending.length) {
+      pane.innerHTML = `<div class="empty">Nothing to review.<br><br>${state.processed ? 'All caught up.' : 'Use <b>● Record</b> at your next lesson or rehearsal. Afterward, each instruction lands here for you to check before it goes on the score.'}</div>`;
+      return;
+    }
+    pane.innerHTML = `<p class="hint">Extracted from <b>Quartet rehearsal · today</b>. Nothing goes on the score or on your partners' parts until you accept it.</p>` +
+      state.pending.map((r, i) => `<div class="review" data-i="${i}">
+        <div><b>${r.ambiguous ? `<span class="badge warn">Which measure?</span>` : 'm. ' + r.m}</b>
+          ${r.kind === 'teacher' ? '<span class="badge">Teacher</span>' : r.kind === 'open' ? '<span class="badge warn">Open question</span>' : '<span class="badge ok">Quartet decision</span>'}
+          ${r.tempo ? `<span class="badge ai">Sets ${PASSAGES.find(p => p.id === r.tempo.passage).name} preset to ${r.tempo.bpm}</span>` : ''}</div>
+        ${r.editing ? `<textarea rows="2" data-edit="${i}">${esc(r.text)}</textarea>` : `<div style="margin-top:4px">${esc(r.text)}</div>`}
+        <div class="quote">${esc(r.quote)}</div>
+        ${r.ambiguous ? `<div style="margin-bottom:8px">"From the pickup" with no measure number. Place at:
+          <select data-place="${i}"><option value="">choose…</option>${r.candidates.map(c => `<option value="${c}">m. ${c} (pickup to ${LETTERS[c + 1] || LETTERS[c] ? 'Letter ' + (LETTERS[c + 1] || LETTERS[c]) : 'm. ' + (c + 1)})</option>`).join('')}</select></div>` : ''}
+        <div class="actions">
+          <button class="btn small primary" data-accept="${i}" ${r.ambiguous && !r.m ? 'disabled title="Pick a measure first"' : ''}>Accept</button>
+          <button class="btn small" data-editbtn="${i}">${r.editing ? 'Done' : 'Edit'}</button>
+          <button class="btn small" data-reject="${i}">Reject</button>
+          ${r.kind !== 'teacher' ? '<span class="src" style="font-size:12px;color:var(--muted);align-self:center">→ all 4 parts</span>' : ''}
+        </div></div>`).join('');
+  } else if (tab === 'ensemble') {
+    const dec = state.notes.filter(n => n.kind === 'ensemble').sort((a, b) => a.m - b.m);
+    const open = state.notes.filter(n => n.kind === 'open').sort((a, b) => a.m - b.m);
+    pane.innerHTML = `<p class="hint">Shared with Violin II, Viola, Cello. One agreed version.</p>
+      <h3>Decided</h3>${dec.map(noteRow).join('') || '<div class="empty">None yet</div>'}
+      <h3 style="margin-top:14px">Open for next rehearsal</h3>${open.map(noteRow).join('') || '<div class="empty">None</div>'}`;
+  } else {
+    pane.innerHTML = `<div class="ask"><input id="q" placeholder="What has my teacher said about bow distribution?" autocomplete="off">
+      <p class="hint">Searches across ${state.sessions} recorded lessons and rehearsals.</p><div id="ans"></div></div>`;
+    const q = $('#q'); q.oninput = () => answer(q.value); q.focus();
+  }
+}
+function answer(q) {
+  const words = q.toLowerCase().split(/\W+/).filter(w => w.length > 3 && !['what', 'said', 'teacher', 'about', 'have', 'does', 'with', 'there', 'were'].includes(w));
+  if (!words.length) { $('#ans').innerHTML = ''; return; }
+  const hits = state.notes.filter(n => words.some(w => n.text.toLowerCase().includes(w.replace(/s$/, ''))));
+  $('#ans').innerHTML = hits.length
+    ? `<p><b>${hits.length} note${hits.length > 1 ? 's' : ''}</b> across ${new Set(hits.map(h => h.src)).size} session(s):</p>` + hits.map(noteRow).join('')
+    : '<div class="empty">Nothing found in your sessions.</div>';
+}
+
+// ---------- Recording (simulated) ----------
+let recT, recS = 0;
+$('#recBtn').onclick = () => {
+  if (recT) return;
+  $('#recBar').classList.add('show'); recS = 0;
+  recT = setInterval(() => { recS += 37; $('#recTime').textContent = `${String(Math.floor(recS / 60)).padStart(2, '0')}:${String(recS % 60).padStart(2, '0')}`; }, 100);
+};
+$('#stopBtn').onclick = () => {
+  clearInterval(recT); recT = null; $('#recBar').classList.remove('show');
+  toast('Transcribing and pulling out instructions…');
+  setTimeout(() => {
+    state.pending = EXTRACTED.map(e => ({ ...e })); state.sessions++; state.processed = true; save();
+    tab = 'review'; renderPane(); toast(`${EXTRACTED.length} items ready to review`);
+  }, 1400);
+};
+
+// ---------- Events ----------
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, input'); if (!t) return;
+  const d = t.dataset;
+  if (d.m) { sel = +d.m; renderScore(); renderMetro(); restart(); }
+  else if (d.tab) { tab = d.tab; renderPane(); }
+  else if (d.go) { sel = +d.go; renderScore(); renderMetro(); document.querySelector('.score').scrollIntoView({ behavior: 'smooth' }); }
+  else if (d.done) { const n = state.notes.find(n => n.id === d.done); n.done = t.checked; save(); renderPane(); }
+  else if (d.accept != null) {
+    const r = state.pending.splice(+d.accept, 1)[0];
+    state.notes.push({ id: 'n' + Date.now(), m: r.m, text: r.text, kind: r.kind, src: 'Rehearsal · today', done: false });
+    if (r.tempo) { state.bpm[r.tempo.passage] = r.tempo.bpm; toast(`${PASSAGES.find(p => p.id === r.tempo.passage).name} metronome preset → ${r.tempo.bpm}`); }
+    else toast(r.kind === 'teacher' ? `Added to m. ${r.m} and your practice list` : `Added to m. ${r.m} on all four parts`);
+    save(); renderScore(); renderMetro(); renderPane();
+  }
+  else if (d.reject != null) { state.pending.splice(+d.reject, 1); save(); renderPane(); toast('Rejected'); }
+  else if (d.editbtn != null) { const r = state.pending[+d.editbtn]; if (r.editing) { const ta = document.querySelector(`[data-edit="${d.editbtn}"]`); r.text = ta.value; } r.editing = !r.editing; save(); renderPane(); }
+  else if (d.ctxOk) { state.ctxConfirmed[d.ctxOk] = true; save(); renderDetail(); }
+  else if (d.ctxNo) { state.ctxDismissed[d.ctxNo] = true; save(); renderScore(); }
+});
+document.addEventListener('change', e => {
+  const d = e.target.dataset;
+  if (d.place != null && e.target.value) { const r = state.pending[+d.place]; r.m = +e.target.value; r.ambiguous = false; save(); renderPane(); }
+});
+$('#ctxToggle').onchange = e => { showCtx = e.target.checked; renderScore(); };
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && e.shiftKey) { try { localStorage.removeItem(KEY); } catch {} location.reload(); } });
+
+renderScore(); renderMetro(); renderPane();
+</script>
+</body>
+</html>
