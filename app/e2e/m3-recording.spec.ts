@@ -46,7 +46,10 @@ test('killing the browser mid-session loses no more than a few seconds', async (
   await page.waitForTimeout(13_000);
   const shown = await page.getByTestId('elapsed').textContent();
   const elapsedAtKill = (Date.now() - t0) / 1000;
-  const killed = execSync(`pkill -9 -e -f -- "[u]ser-data-dir=${dir}" || true`).toString().split("\n").filter(Boolean).length;
+  // pgrep + pkill rather than `pkill -e`: BSD/macOS pkill has no -e (echo) flag.
+  const pattern = `[u]ser-data-dir=${dir}`;
+  const killed = execSync(`pgrep -f -- "${pattern}" || true`).toString().split("\n").filter(Boolean).length;
+  execSync(`pkill -9 -f -- "${pattern}" || true`);
   expect(killed).toBeGreaterThan(0);
   console.log(`SIGKILLed ${killed} browser processes`); // every process of that browser, like a crash
 
