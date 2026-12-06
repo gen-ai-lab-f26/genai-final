@@ -1,0 +1,261 @@
+{
+ "_about": "Hand-counted from the rendered pages (each system counted bar by bar and checked against the printed number that starts the next system). 'boxes' = measure boxes as drawn (a multi-measure rest is one box); 'first'/'last' = measure numbers on that page. 'systemStarts' = printed number at the start of each system; 'boxesPerSystem' derived from them (etude adjusted for the pickup and the multi-measure rest).",
+ "beethoven-op18-1-ii-violin1": {
+  "pages": [
+   {
+    "boxes": 40,
+    "systems": 10,
+    "first": 1,
+    "last": 40,
+    "systemStarts": [
+     1,
+     5,
+     9,
+     13,
+     17,
+     21,
+     25,
+     29,
+     32,
+     37
+    ],
+    "boxesPerSystem": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     5,
+     4
+    ]
+   },
+   {
+    "boxes": 40,
+    "systems": 10,
+    "first": 41,
+    "last": 80,
+    "systemStarts": [
+     41,
+     45,
+     49,
+     52,
+     56,
+     61,
+     66,
+     70,
+     74,
+     78
+    ],
+    "boxesPerSystem": [
+     4,
+     4,
+     3,
+     4,
+     5,
+     5,
+     4,
+     4,
+     4,
+     3
+    ]
+   },
+   {
+    "boxes": 30,
+    "systems": 10,
+    "first": 81,
+    "last": 110,
+    "systemStarts": [
+     81,
+     85,
+     90,
+     93,
+     97,
+     99,
+     101,
+     103,
+     107,
+     109
+    ],
+    "boxesPerSystem": [
+     4,
+     5,
+     3,
+     4,
+     2,
+     2,
+     2,
+     4,
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ "mozart-k80-i-cello": {
+  "pages": [
+   {
+    "boxes": 67,
+    "systems": 12,
+    "first": 1,
+    "last": 67,
+    "systemStarts": [
+     1,
+     6,
+     12,
+     18,
+     23,
+     29,
+     35,
+     41,
+     47,
+     53,
+     59,
+     65
+    ],
+    "boxesPerSystem": [
+     5,
+     6,
+     6,
+     5,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     3
+    ]
+   }
+  ]
+ },
+ "haydn-op74-1-iii-viola": {
+  "pages": [
+   {
+    "boxes": 96,
+    "systems": 11,
+    "first": 1,
+    "last": 96,
+    "systemStarts": [
+     1,
+     9,
+     18,
+     28,
+     36,
+     46,
+     56,
+     64,
+     72,
+     80,
+     89
+    ],
+    "boxesPerSystem": [
+     8,
+     9,
+     10,
+     8,
+     10,
+     10,
+     8,
+     8,
+     8,
+     9,
+     8
+    ]
+   },
+   {
+    "boxes": 17,
+    "systems": 3,
+    "first": 97,
+    "last": 113,
+    "systemStarts": [
+     97,
+     105,
+     112
+    ],
+    "boxesPerSystem": [
+     8,
+     7,
+     2
+    ]
+   }
+  ]
+ },
+ "etude-pickup-multirest-violin": {
+  "pages": [
+   {
+    "boxes": 42,
+    "systems": 7,
+    "first": 0,
+    "last": 52,
+    "pickup": true,
+    "multiRests": [
+     {
+      "start": 11,
+      "count": 12
+     }
+    ],
+    "letters": {
+     "A": 23,
+     "B": 37
+    },
+    "systemStarts": [
+     0,
+     6,
+     24,
+     30,
+     36,
+     42,
+     48
+    ],
+    "boxesPerSystem": [
+     6,
+     7,
+     6,
+     6,
+     6,
+     6,
+     5
+    ]
+   }
+  ]
+ },
+ "beethoven-violin1-p1-phone-scan": {
+  "scan": true,
+  "pages": [
+   {
+    "boxes": 40,
+    "systems": 10,
+    "first": 1,
+    "last": 40,
+    "systemStarts": [
+     1,
+     5,
+     9,
+     13,
+     17,
+     21,
+     25,
+     29,
+     32,
+     37
+    ],
+    "boxesPerSystem": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     3,
+     5,
+     4
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "beethoven-op18-1-ii-violin1": {
+    "title": "Beethoven - Quartet Op. 18 No. 1, II. Adagio - Violin I",
+    "source": "music21 corpus: beethoven/opus18no1/movement2.mxl (part 0)",
+    "pages": 3,
+    "musicxml_measures": 110
+  },
+  "mozart-k80-i-cello": {
+    "title": "Mozart - String Quartet K. 80, I. Adagio - Violoncello",
+    "source": "music21 corpus: mozart/k80/movement1.mxl (part 3)",
+    "pages": 1,
+    "musicxml_measures": 67
+  },
+  "haydn-op74-1-iii-viola": {
+    "title": "Haydn - String Quartet Op. 74 No. 1, III. Menuetto - Viola",
+    "source": "music21 corpus: haydn/opus74no1/movement3.mxl (part 2)",
+    "pages": 2,
+    "musicxml_measures": 113
+  },
+  "etude-pickup-multirest-violin": {
+    "title": "",
+    "source": "music21 corpus: None (part 0)",
+    "pages": 1,
+    "musicxml_measures": 53
+  }
+}

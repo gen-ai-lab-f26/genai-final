@@ -1,0 +1,12 @@
+{
+  "_about": "Hand-written reading of the etude fixture page in the shape /api/measures/read returns (what Claude is asked to report). Used to test that the merge step numbers the score correctly; it is not a recorded model output.",
+  "systems": [
+    { "index": 0, "printed_number": null, "measure_count_seen": 6, "rehearsal_marks": [], "multi_rests": [], "pickup_measure_index": 0 },
+    { "index": 1, "printed_number": 6, "measure_count_seen": 7, "rehearsal_marks": [{ "measure_index": 6, "label": "A" }], "multi_rests": [{ "measure_index": 5, "bars": 12 }], "pickup_measure_index": null },
+    { "index": 2, "printed_number": 24, "measure_count_seen": 6, "rehearsal_marks": [], "multi_rests": [], "pickup_measure_index": null },
+    { "index": 3, "printed_number": 30, "measure_count_seen": 6, "rehearsal_marks": [], "multi_rests": [], "pickup_measure_index": null },
+    { "index": 4, "printed_number": 36, "measure_count_seen": 6, "rehearsal_marks": [{ "measure_index": 1, "label": "B" }], "multi_rests": [], "pickup_measure_index": null },
+    { "index": 5, "printed_number": 42, "measure_count_seen": 6, "rehearsal_marks": [], "multi_rests": [], "pickup_measure_index": null },
+    { "index": 6, "printed_number": 48, "measure_count_seen": 5, "rehearsal_marks": [], "multi_rests": [], "pickup_measure_index": null }
+  ]
+}
