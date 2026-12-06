@@ -105,8 +105,8 @@ export function usePractice(score: Score | null | undefined, opts: { sttProvider
       const r = new SessionRecorder(ms, s.id);
       s.mimeType = r.mimeType;
       await putSession(s); // the record exists before the first chunk
-      r.onSaved = (t) => setSaved(t);
-      r.onError = (e) => setError(`Saving audio failed: ${e.message}. Recording continues in memory; don't close the tab.`);
+      r.onSaved = (t) => { setSaved(t); if (!r.pending) setError(null); };
+      r.onError = (e) => setError(`Saving audio failed (${e.message}). The unsaved part is kept in memory and retried every few seconds — don't close the tab.`);
       rec.current = r;
       r.start();
       releaseWake.current = keepAwake(setWake);

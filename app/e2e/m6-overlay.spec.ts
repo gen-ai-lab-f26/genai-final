@@ -5,9 +5,12 @@ import { idbAll, startPractice, uploadReady } from './helpers';
 const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
 /** A measure's box and a mark's baseline anchor, both as fractions of the page. */
 async function measureBox(page: Page, n: number) {
-  const pg = (await page.locator('.page').first().boundingBox())!;
-  const b = (await page.locator(`.page [data-measure="${n}"]`).first().boundingBox())!;
-  return { x: (b.x - pg.x) / pg.width, y: (b.y - pg.y) / pg.height, w: b.width / pg.width, h: b.height / pg.height };
+  // one synchronous read so a scroll in between can't skew it
+  return page.evaluate((n) => {
+    const pg = document.querySelector('.page')!.getBoundingClientRect();
+    const b = document.querySelector(`.page div[data-measure="${n}"]`)!.getBoundingClientRect();
+    return { x: (b.x - pg.x) / pg.width, y: (b.y - pg.y) / pg.height, w: b.width / pg.width, h: b.height / pg.height };
+  }, n);
 }
 async function at(page: Page, sel: string) {
   const el = page.locator(sel).first();

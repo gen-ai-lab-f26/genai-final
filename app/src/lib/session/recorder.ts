@@ -6,6 +6,7 @@
  * most the chunk in flight. Nothing here touches the network.
  */
 import { appendChunk } from '../db';
+import type { AudioChunk } from '../types';
 
 export const CHUNK_MS = 3000;
 
@@ -22,6 +23,7 @@ export class SessionRecorder {
   private activeMs = 0;
   private since: number | null = null;
   private writes: Promise<void> = Promise.resolve();
+  private unsaved: AudioChunk[] = []; // chunks whose write failed: kept in memory, retried with the next one
   onError?: (e: Error) => void;
   onSaved?: (seconds: number) => void;
   readonly mimeType: string;
@@ -32,12 +34,27 @@ export class SessionRecorder {
     this.mimeType = this.rec.mimeType || mimeType || 'audio/webm';
     this.rec.ondataavailable = (e) => {
       if (!e.data.size) return;
-      const c = { sessionId: this.sessionId, seq: this.seq++, blob: e.data, t: this.elapsed() };
+      this.unsaved.push({ sessionId: this.sessionId, seq: this.seq++, blob: e.data, t: this.elapsed() });
       // serialise writes so chunks land in order even if one transaction is slow
-      this.writes = this.writes.then(() => appendChunk(c)).then(() => this.onSaved?.(c.t), (err) => this.onError?.(err));
+      this.writes = this.writes.then(() => this.flush());
     };
     this.rec.onerror = (e) => this.onError?.(new Error(String((e as ErrorEvent).message ?? 'recorder error')));
   }
+
+  private async flush() {
+    while (this.unsaved.length) {
+      const c = this.unsaved[0];
+      try {
+        await appendChunk(c);
+      } catch (err) {
+        this.onError?.(err as Error); // keep it; the next chunk (or stop) retries
+        return;
+      }
+      this.unsaved.shift();
+      this.onSaved?.(c.t);
+    }
+  }
+  get pending() { return this.unsaved.length; }
 
   /** Seconds of audio recorded so far (pauses excluded). */
   elapsed() { return (this.activeMs + (this.since != null ? performance.now() - this.since : 0)) / 1000; }
@@ -62,6 +79,7 @@ export class SessionRecorder {
       await stopped;
     }
     await this.writes;
+    await this.flush(); // one last try for anything that failed earlier
     return this.elapsed();
   }
 }
