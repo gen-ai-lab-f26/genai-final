@@ -2,13 +2,15 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getPdf, getScore, listAnnotations, listSessions, putScore, recoverSessions } from '@/lib/db';
+import { getPdf, getScore, listAnnotations, listSessions, putAnnotation, putScore, recoverSessions } from '@/lib/db';
 import { detectScore } from '@/lib/detect/run';
-import { checkPrinted, scoreStructure } from '@/lib/measures';
+import { checkPrinted, findMeasure, scoreStructure } from '@/lib/measures';
 import { openPdf } from '@/lib/pdf';
 import { fmt, usePractice } from '@/lib/session/usePractice';
 import type { Annotation, Measure, Score, Session, SystemInfo } from '@/lib/types';
 import { LivePanel } from './LivePanel';
+import { PopupQueue } from './PopupQueue';
+import { ProposalCard } from './ProposalCard';
 import { useProviders } from './useProviders';
 import { PracticeBar } from './PracticeBar';
 import { Header } from './Header';
@@ -28,6 +30,7 @@ export function Workspace() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
+  const [highlight, setHighlight] = useState<number[]>([]);
   const visiblePages = useRef<number[]>([0]);
   const providers = useProviders();
   const scoreRef = useRef<Score | null>(null);
@@ -94,9 +97,36 @@ export function Workspace() {
 
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), 6000); return () => clearTimeout(t); } }, [toast]);
 
+  // "Mark this" keyboard shortcut during a session
+  useEffect(() => {
+    if (practice.state !== 'recording' && practice.state !== 'paused') return;
+    const h = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'm') { e.preventDefault(); practice.markThis(); }
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [practice.state, practice.markThis]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function decide(a: Annotation, status: 'approved' | 'rejected') {
+    const next = { ...a, status, decidedAt: Date.now() };
+    await putAnnotation(next);
+    setAnnotations((xs) => xs.map((x) => (x.id === a.id ? next : x)));
+  }
+  const valid = (n: number) => !!score && !!findMeasure(score.measures, n);
+  const showMeasure = (n: number) => {
+    setHighlight([n]);
+    document.querySelector(`.page [data-measure="${n}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   async function endPractice() {
     const done = await practice.stop();
-    if (done) setSessions(await listSessions(done.scoreId));
+    if (!done) return;
+    setSessions(await listSessions(done.scoreId));
+    setHighlight([]);
+    const left = annRef.current.filter((a) => a.sessionId === done.id && a.status === 'proposed').length;
+    if (left) setToast(`${left} proposed mark${left > 1 ? 's' : ''} not handled yet: they're waiting in “To review”.`);
   }
 
   if (score === undefined) return <div className="empty">Loading score…</div>;
@@ -104,6 +134,9 @@ export function Workspace() {
 
   const editing = mode === 'measures' && practice.state === 'idle';
   const live = practice.state !== 'idle';
+  const queue = annotations.filter((a) => a.status === 'proposed' && live && a.sessionId === practice.session?.id);
+  const review = annotations.filter((a) => a.status === 'proposed' && !(live && a.sessionId === practice.session?.id));
+  const mockExtract = providers ? !providers.claude : true;
   return (
     <>
       {live && (
@@ -130,7 +163,8 @@ export function Workspace() {
           {doc && (
             <ScoreView doc={doc} sizes={score.pageSizes} onVisible={(v) => { if (v.length) visiblePages.current = v; }} overlay={(p) => (
               <MeasureLayer page={p} measures={score.measures} systems={score.systems} editable={editing}
-                selected={selected} onSelect={setSelected} onChange={(ms, commit) => onMeasures(ms, commit)} />
+                selected={selected} onSelect={setSelected} onChange={(ms, commit) => onMeasures(ms, commit)}
+                highlight={live || review.length ? highlight : []} />
             )} />
           )}
         </div>
@@ -142,8 +176,20 @@ export function Workspace() {
               onDone={() => { save({ ...score, detection: { ...score.detection, reviewed: true } }); setMode('read'); setSelected(null); }} />
           )}
           {live && (
-            <LivePanel sttProvider={practice.sttProvider} sttStatus={practice.sttStatus} transcript={practice.transcript} interim={practice.interim}
+            <LivePanel ready={practice.state === 'recording' || practice.state === 'paused'} sttProvider={practice.sttProvider} sttStatus={practice.sttStatus} transcript={practice.transcript} interim={practice.interim}
               extractInfo={practice.extractInfo} onSay={practice.say} />
+          )}
+          {!live && !editing && review.length > 0 && (
+            <section className="card reviewlist" data-testid="review">
+              <h3>To review ({review.length})</h3>
+              <p className="hint" style={{ marginTop: 0 }}>Proposed during practice and not handled yet. Nothing is on the score until you approve it.</p>
+              {review.map((a) => (
+                <div className="item" key={a.id}>
+                  <ProposalCard a={a} valid={valid} mock={mockExtract} onApprove={(x) => decide(x, 'approved')} onReject={(x) => decide(x, 'rejected')}
+                    onShow={showMeasure} />
+                </div>
+              ))}
+            </section>
           )}
           {practice.error && <section className="card" style={{ borderColor: 'var(--rec)' }}><p className="hint" style={{ color: 'var(--rec)', margin: 0 }}>{practice.error}</p></section>}
           {!editing && !live && (
@@ -168,6 +214,10 @@ export function Workspace() {
           )}
         </aside>
       </div>
+      {live && (
+        <PopupQueue queue={queue} valid={valid} mock={mockExtract} onShow={showMeasure} onFocusMeasures={setHighlight}
+          onApprove={(a) => decide(a, 'approved')} onReject={(a) => decide(a, 'rejected')} />
+      )}
       {toast && <div className="toast" data-testid="toast">{toast}</div>}
     </>
   );

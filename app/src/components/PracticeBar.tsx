@@ -18,7 +18,7 @@ interface Props {
 export function PracticeBar({ state, elapsed, saved, wake, onPause, onResume, onEnd, onMark, children }: Props) {
   const paused = state === 'paused';
   return (
-    <div className={`recbar${paused ? ' paused' : ''}`} data-testid="recbar">
+    <div className={`recbar${paused ? ' paused' : ''}`} data-testid="recbar" data-state={state}>
       {!paused && <span className="pulse" />}
       <span className="time" data-testid="elapsed">{fmt(elapsed)}</span>
       <span style={{ fontSize: 12, opacity: 0.85 }} data-testid="saved" data-saved={saved.toFixed(1)}>

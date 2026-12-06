@@ -48,5 +48,5 @@ export function decodeSession(page: Page, sessionId: string) {
 
 export async function startPractice(page: Page) {
   await page.getByTestId('start').click();
-  await expect(page.getByTestId('recbar')).toBeVisible();
+  await expect(page.getByTestId('recbar')).toHaveAttribute('data-state', 'recording');
 }

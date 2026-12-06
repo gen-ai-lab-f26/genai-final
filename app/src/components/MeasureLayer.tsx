@@ -64,7 +64,7 @@ export function MeasureLayer({ page, measures, systems, editable, selected, high
             <div key={m.id} className="mbox" data-measure={m.number}
               style={{ left: pct(m.bbox.x), top: pct(m.bbox.y), width: pct(m.bbox.w), height: pct(m.bbox.h), border: 0, cursor: onMeasureClick ? 'pointer' : undefined }}
               onClick={() => onMeasureClick?.(m)}>
-              {firstInSystem && <span className="num" style={{ background: 'transparent', color: 'var(--muted)', top: -14 }}>{m.number}</span>}
+              {firstInSystem && <span className="sysnum" title="Measure number used by Stand">{m.number}</span>}
             </div>
           );
         }

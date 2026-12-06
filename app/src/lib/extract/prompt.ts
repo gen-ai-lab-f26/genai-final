@@ -38,7 +38,7 @@ rehearsal letters: ${s.rehearsal_letters.length ? s.rehearsal_letters.map((l) =>
 multi-measure rests: ${s.multi_measure_rests.length ? s.multi_measure_rests.map((m) => `m.${m.from}–${m.to}`).join(', ') : 'none'}
 on screen now: ${r.onScreen ? `m.${r.onScreen.from}–${r.onScreen.to}` : 'unknown'}
 previous approved mark: ${r.previous ? `${r.previous.type} "${r.previous.content}" in m.${r.previous.measure}` : 'none'}
-${r.forced ? '\nThe musician pressed "Mark this": they want a marking from the last ~20 seconds. Propose the most likely marking even if unsure (use a low confidence), or a text note with their words if nothing else fits.\n' : ''}
+${r.forced ? '\nThe musician pressed "Mark this": they want a marking from what they just said (the NEW lines; older lines are context). Propose the most likely marking even if unsure (use a low confidence), or a text note with their words if nothing else fits.\n' : ''}
 TRANSCRIPT (last ~30 s)
 ${lines || '(empty)'}`;
 }

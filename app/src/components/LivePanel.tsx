@@ -4,6 +4,7 @@ import { fmt } from '@/lib/session/usePractice';
 import type { TranscriptSegment } from '@/lib/types';
 
 interface Props {
+  ready: boolean; // the speech engine is running
   sttProvider: 'deepgram' | 'mock' | null;
   sttStatus: string;
   transcript: TranscriptSegment[];
@@ -13,7 +14,7 @@ interface Props {
 }
 
 /** Side panel during a session: what the AI heard, and (mock only) a box to type speech. */
-export function LivePanel({ sttProvider, sttStatus, transcript, interim, extractInfo, onSay }: Props) {
+export function LivePanel({ ready, sttProvider, sttStatus, transcript, interim, extractInfo, onSay }: Props) {
   const [text, setText] = useState('');
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [transcript.length, interim]);
@@ -29,8 +30,12 @@ export function LivePanel({ sttProvider, sttStatus, transcript, interim, extract
         {extractInfo?.error && <span style={{ color: 'var(--rec)' }}>extraction failed ({extractInfo.error}); recording unaffected</span>}
       </div>
       {sttProvider === 'mock' && (
-        <form className="row" style={{ margin: '10px 0 4px' }} onSubmit={(e) => { e.preventDefault(); if (text.trim()) { onSay(text.trim()); setText(''); } }}>
-          <input data-testid="mock-say" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type what you'd say out loud…"
+        <form className="row" style={{ margin: '10px 0 4px' }} onSubmit={(e) => {
+          e.preventDefault();
+          if (text.trim()) { onSay(text.trim()); setText(''); }
+          (document.activeElement as HTMLElement | null)?.blur(); // like speaking: hands free for the shortcuts
+        }}>
+          <input data-testid="mock-say" value={text} disabled={!ready} onChange={(e) => setText(e.target.value)} placeholder="Type what you'd say out loud…"
             style={{ flex: 1, font: 'inherit', color: 'inherit', background: 'var(--bg)', border: '1px dashed var(--warn)', borderRadius: 6, padding: '5px 8px' }}
             onKeyDown={(e) => e.stopPropagation()} />
           <button className="btn small" type="submit">Say</button>

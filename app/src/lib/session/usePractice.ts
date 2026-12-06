@@ -36,6 +36,7 @@ export function usePractice(score: Score | null | undefined, opts: { sttProvider
   const processed = useRef(0); // segments before this index have been sent for extraction
   const inflight = useRef<Promise<void>>(Promise.resolve());
   const sessionRef = useRef<Session | null>(null);
+  const seen = useRef(new Set<string>());
   const optsRef = useRef(opts);
   optsRef.current = opts;
 
@@ -49,7 +50,8 @@ export function usePractice(score: Score | null | undefined, opts: { sttProvider
       const win = all.filter((x) => x.t1 >= now - (forced ? MARK_WINDOW_S : WINDOW_S));
       const fresh = all.slice(processed.current);
       if (!forced && !fresh.length) return;
-      const newFrom = fresh[0]?.t0 ?? now;
+      // "Mark this" with nothing new: the newest utterance is what the musician means
+      const newFrom = fresh[0]?.t0 ?? win.at(-1)?.t0 ?? now;
       processed.current = all.length;
       const body: ExtractRequest = { ...optsRef.current.context(), transcript: win, newFrom, forced };
       let r: ExtractResponse & { ms?: number };
@@ -61,7 +63,9 @@ export function usePractice(score: Score | null | undefined, opts: { sttProvider
         return; // the recording carries on regardless
       }
       setExtractInfo({ provider: r.provider, ms: r.ms, dropped: r.dropped.length, error: r.error });
-      let props = r.proposals;
+      // never re-propose something already proposed this session (same type, content and measure)
+      const key = (p: { type: string; content: string; measure: number | null }) => `${p.type}|${p.content}|${p.measure}`;
+      let props = r.proposals.filter((p) => !seen.current.has(key(p)));
       if (forced && !props.length) {
         // nothing recognisable: still give the musician a card to fill in
         const last = win.at(-1)?.text ?? '';
@@ -75,6 +79,7 @@ export function usePractice(score: Score | null | undefined, opts: { sttProvider
           beatHint: p.beat_hint ?? undefined, t: seg?.t0 ?? now, quote: p.spoken_quote, confidence: p.confidence, forced, createdAt: Date.now(),
         };
       });
+      anns.forEach((a) => seen.current.add(key(a)));
       for (const a of anns) await putAnnotation(a); // stored as proposals: nothing is on the score yet
       if (anns.length) optsRef.current.onProposals(anns);
     };
@@ -107,6 +112,7 @@ export function usePractice(score: Score | null | undefined, opts: { sttProvider
       sessionRef.current = s;
       segs.current = [];
       processed.current = 0;
+      seen.current = new Set();
       setTranscript([]);
       setInterim('');
       const ev = {

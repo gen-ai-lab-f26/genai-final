@@ -107,7 +107,7 @@ function classify(t: string): { type: AnnotationType; content: string } | null {
 
 export function extractWithRules(req: ExtractRequest): Proposal[] {
   const fresh = req.transcript.filter((s) => s.t0 >= req.newFrom);
-  const segs = req.forced && !fresh.length ? req.transcript.slice(-3) : fresh;
+  const segs = req.forced && !fresh.length ? req.transcript.slice(-1) : fresh;
   const out: Proposal[] = [];
   for (const seg of segs) {
     for (const clause of seg.text.split(/(?<=[.!?;])\s+|\s+(?:and then|then)\s+/)) {
