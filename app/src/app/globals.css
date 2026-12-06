@@ -95,11 +95,10 @@ header.top { display: flex; align-items: center; gap: 16px; padding: 12px 20px;
 input.num-in { width: 70px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
 
 /* annotations */
-.mark { cursor: grab; }
-.mark text { fill: var(--pencil); }
+.mark { cursor: grab; color: var(--pencil); }
 .mark .hit { fill: transparent; }
 .mark:hover .hit, .mark.sel .hit { fill: rgba(91,100,112,.12); stroke: var(--pencil); stroke-dasharray: 2 2; stroke-width: 1; }
-.mark.proposed text { fill: var(--ai); }
+.mark.proposed { color: var(--ai); }
 .mark.proposed .hit { fill: rgba(61,79,138,.10); stroke: var(--ai); stroke-dasharray: 3 2; stroke-width: 1; }
 .glyph { font-family: Bravura; }
 

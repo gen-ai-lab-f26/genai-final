@@ -2,12 +2,13 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getPdf, getScore, listAnnotations, listSessions, putAnnotation, putScore, recoverSessions } from '@/lib/db';
+import { deleteAnnotation, getPdf, getScore, listAnnotations, listSessions, putAnnotation, putScore, recoverSessions } from '@/lib/db';
 import { detectScore } from '@/lib/detect/run';
 import { checkPrinted, findMeasure, scoreStructure } from '@/lib/measures';
 import { openPdf } from '@/lib/pdf';
 import { fmt, usePractice } from '@/lib/session/usePractice';
 import type { Annotation, Measure, Score, Session, SystemInfo } from '@/lib/types';
+import { AnnotationLayer } from './AnnotationLayer';
 import { LivePanel } from './LivePanel';
 import { PopupQueue } from './PopupQueue';
 import { ProposalCard } from './ProposalCard';
@@ -31,6 +32,7 @@ export function Workspace() {
   const [toast, setToast] = useState<string | null>(null);
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [highlight, setHighlight] = useState<number[]>([]);
+  const [ghost, setGhost] = useState<Annotation | null>(null);
   const visiblePages = useRef<number[]>([0]);
   const providers = useProviders();
   const scoreRef = useRef<Score | null>(null);
@@ -109,10 +111,19 @@ export function Workspace() {
     return () => window.removeEventListener('keydown', h);
   }, [practice.state, practice.markThis]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  async function saveMark(a: Annotation) {
+    setAnnotations((xs) => xs.map((x) => (x.id === a.id ? a : x))); // show it at once, then persist
+    await putAnnotation(a);
+  }
+  async function removeMark(a: Annotation) {
+    await deleteAnnotation(a.id);
+    setAnnotations((xs) => xs.filter((x) => x.id !== a.id));
+  }
+
   async function decide(a: Annotation, status: 'approved' | 'rejected') {
     const next = { ...a, status, decidedAt: Date.now() };
-    await putAnnotation(next);
     setAnnotations((xs) => xs.map((x) => (x.id === a.id ? next : x)));
+    await putAnnotation(next);
   }
   const valid = (n: number) => !!score && !!findMeasure(score.measures, n);
   const showMeasure = (n: number) => {
@@ -125,6 +136,7 @@ export function Workspace() {
     if (!done) return;
     setSessions(await listSessions(done.scoreId));
     setHighlight([]);
+    setGhost(null);
     const left = annRef.current.filter((a) => a.sessionId === done.id && a.status === 'proposed').length;
     if (left) setToast(`${left} proposed mark${left > 1 ? 's' : ''} not handled yet: they're waiting in “To review”.`);
   }
@@ -137,6 +149,8 @@ export function Workspace() {
   const queue = annotations.filter((a) => a.status === 'proposed' && live && a.sessionId === practice.session?.id);
   const review = annotations.filter((a) => a.status === 'proposed' && !(live && a.sessionId === practice.session?.id));
   const mockExtract = providers ? !providers.claude : true;
+  const marks = annotations.filter((a) => a.status === 'approved');
+  if (live && ghost && ghost.measure != null && queue.some((q) => q.id === ghost.id)) marks.push(ghost);
   return (
     <>
       {live && (
@@ -162,9 +176,15 @@ export function Workspace() {
         <div>
           {doc && (
             <ScoreView doc={doc} sizes={score.pageSizes} onVisible={(v) => { if (v.length) visiblePages.current = v; }} overlay={(p) => (
-              <MeasureLayer page={p} measures={score.measures} systems={score.systems} editable={editing}
-                selected={selected} onSelect={setSelected} onChange={(ms, commit) => onMeasures(ms, commit)}
-                highlight={live || review.length ? highlight : []} />
+              <>
+                <MeasureLayer page={p} measures={score.measures} systems={score.systems} editable={editing}
+                  selected={selected} onSelect={setSelected} onChange={(ms, commit) => onMeasures(ms, commit)}
+                  highlight={live || review.length ? highlight : []} />
+                {!editing && (
+                  <AnnotationLayer page={p} size={score.pageSizes[p]} measures={score.measures} systems={score.systems} marks={marks}
+                    ghostId={ghost?.id} interactive onChange={saveMark} onDelete={removeMark} />
+                )}
+              </>
             )} />
           )}
         </div>
@@ -215,7 +235,7 @@ export function Workspace() {
         </aside>
       </div>
       {live && (
-        <PopupQueue queue={queue} valid={valid} mock={mockExtract} onShow={showMeasure} onFocusMeasures={setHighlight}
+        <PopupQueue queue={queue} valid={valid} mock={mockExtract} onShow={showMeasure} onFocus={(a, ms) => { setGhost(a); setHighlight(ms); }}
           onApprove={(a) => decide(a, 'approved')} onReject={(a) => decide(a, 'rejected')} />
       )}
       {toast && <div className="toast" data-testid="toast">{toast}</div>}
