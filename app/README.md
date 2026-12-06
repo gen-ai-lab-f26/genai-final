@@ -1,0 +1,70 @@
+# Stand: live practice annotation (v1)
+
+The first working version of the loop in
+[docs/superpowers/specs/2026-12-06-live-practice-annotation-design.md](../docs/superpowers/specs/2026-12-06-live-practice-annotation-design.md):
+upload a PDF part, check the detected measures, practice with the recording on, say what belongs on
+the music, approve it from a corner card, see it pencilled on the score, and play back any session
+from the moment a mark was spoken.
+
+## Run
+
+```bash
+npm install
+```
+
+```bash
+ANTHROPIC_API_KEY=... DEEPGRAM_API_KEY=... npm run dev
+```
+
+Both keys are read on the server only. Without a key, that part runs on a clearly marked mock:
+
+| Missing key | Stand-in | How it shows |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Measure reading returns nothing (numbering by counting only); annotation extraction uses keyword rules (`src/lib/extract/rules.ts`) | striped MOCK MODE banner, `mock` badges on the Measures panel and every proposal card |
+| `DEEPGRAM_API_KEY` | `MockStt`: doesn't listen; a "Type what you'd say" box stands in for speech | banner, `mock` badge in the Listening panel |
+
+`STAND_FORCE_MOCK=1` forces both mocks even with keys set (the e2e suite uses it so it is deterministic).
+
+## Checks
+
+```bash
+npm test                 # unit: detection vs hand counts, numbering/edit tools, extraction
+```
+
+```bash
+npm run detect:report    # per-page detected vs expected measure counts on the fixtures
+```
+
+```bash
+npm run eval:extract     # extraction eval (Claude if ANTHROPIC_API_KEY is set, else the mock)
+```
+
+```bash
+npm run eval:extract -- --set extraction-holdout
+```
+
+```bash
+npm run e2e              # Playwright, fake mic = fixtures/audio/practice-speech.wav
+```
+
+The e2e config builds the app and starts it on port 3210 with Chrome's
+`--use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<wav>`.
+
+## Layout
+
+- `src/lib/db.ts`: the single data-access module (IndexedDB: scores, PDFs, sessions, audio chunks, annotations)
+- `src/lib/detect/staff.ts`: image analysis (staves, barlines, skew); `src/lib/detect/run.ts` runs it per page and asks `/api/measures/read` (Claude vision) for printed numbers, letters, multi-rests, pickups
+- `src/lib/measures.ts`: numbering and the correction edits
+- `src/lib/session/`: recorder (3 s chunks straight to IndexedDB), wake lock, the practice hook
+- `src/lib/stt/`: Deepgram streaming client and the mock
+- `src/lib/extract/`: tool schema, prompt, Claude call, rule mock, threshold
+- `src/app/api/`: `measures/read`, `extract`, `stt/token` (short-lived Deepgram token), `status`
+- `src/components/`: workspace, measure layer and panel, popup queue, annotation overlay, session player
+
+## Fixtures
+
+- `fixtures/scores/`: public-domain parts engraved with Verovio from music21-corpus encodings
+  (`generate.py`), a simulated phone scan (`make_scan.py`), and hand-counted `expected.json`.
+- `fixtures/audio/practice-speech.wav`: espeak-ng speech over a synthesized bowed-string line
+  (`python3 fixtures/audio/make_wav.py`; utterances and timings in `script.json`).
+- `fixtures/eval/`: extraction eval sets and saved results.

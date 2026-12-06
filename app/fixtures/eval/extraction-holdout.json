@@ -1,0 +1,26 @@
+{
+  "_about": "Held-out items written after the prompt and rules were tuned on extraction.json; never used for tuning. Same score structure and format.",
+  "structure": { "first": 0, "last": 52, "rehearsal_letters": [{ "letter": "A", "measure": 23 }, { "letter": "B", "measure": 37 }], "pickups": [{ "before_measure": 1, "numbered": 0 }], "multi_measure_rests": [{ "from": 11, "to": 22 }], "count": 42 },
+  "items": [
+    { "id": "h01", "kind": "positive", "say": "measure twenty-five, open string on the A", "expect": [{ "type": "fingering", "measures": [25], "content": "^0" }] },
+    { "id": "h02", "kind": "positive", "say": "can you mark sul tasto at letter B", "expect": [{ "type": "articulation", "measures": [37], "content": "sul tasto" }] },
+    { "id": "h03", "kind": "positive", "say": "bar fifteen... I mean bar forty-three, mezzo piano", "expect": [{ "type": "dynamic", "measures": [43], "content": "^mp$" }] },
+    { "id": "h04", "kind": "positive", "say": "three bars after A, down bow", "expect": [{ "type": "bowing", "measures": [26], "content": "^down$" }] },
+    { "id": "h05", "kind": "positive", "say": "put pizz in bar thirty-three", "expect": [{ "type": "articulation", "measures": [33], "content": "pizz" }] },
+    { "id": "h06", "kind": "positive", "say": "bar two, let's use second finger on the E", "expect": [{ "type": "fingering", "measures": [2], "content": "^2 on E$" }] },
+    { "id": "h07", "kind": "positive", "say": "in bar forty-eight, sforzando on the high note", "expect": [{ "type": "dynamic", "measures": [48], "content": "^sfz$" }] },
+    { "id": "h08", "kind": "positive", "say": "the slur should end in bar five", "expect": [{ "type": "bowing", "measures": [5], "content": "^slur-end$" }] },
+    { "id": "h09", "kind": "positive", "say": "note to self at letter A: breathe before the entrance", "expect": [{ "type": "text", "measures": [23], "content": "breathe" }] },
+    { "id": "h10", "kind": "positive", "say": "bar thirty-nine needs to be fortissimo", "expect": [{ "type": "dynamic", "measures": [39], "content": "^ff$" }] },
+    { "id": "h11", "kind": "ambiguous", "onScreen": { "from": 24, "to": 29 }, "say": "this one up-bow", "expect": [{ "type": "bowing", "measures": [null], "content": "^up$" }] },
+    { "id": "h12", "kind": "ambiguous", "previous": { "type": "bowing", "measure": 27, "content": "down" }, "say": "and staccato on the same notes", "expect": [{ "type": "articulation", "measures": [27, null], "content": "^staccato$" }] },
+    { "id": "h13", "kind": "negative", "say": "one and a two and a", "expect": [] },
+    { "id": "h14", "kind": "negative", "say": "oh no, that shift again", "expect": [] },
+    { "id": "h15", "kind": "negative", "say": "the up bow at letter B was much better that time", "expect": [] },
+    { "id": "h16", "kind": "negative", "say": "can we go back to bar forty-three", "expect": [] },
+    { "id": "h17", "kind": "negative", "say": "I'm getting tired, five more minutes", "expect": [] },
+    { "id": "h18", "kind": "negative", "say": "is that a forte or a mezzo forte in the print?", "expect": [] },
+    { "id": "h19", "kind": "negative", "say": "my fourth finger is so weak", "expect": [] },
+    { "id": "h20", "kind": "negative", "say": "seven, eight, nine, ten, eleven, twelve", "expect": [] }
+  ]
+}

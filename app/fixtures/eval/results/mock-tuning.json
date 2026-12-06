@@ -1,0 +1,796 @@
+{
+  "provider": "mock",
+  "sweep": [
+    {
+      "threshold": 0.3,
+      "negatives_silent": "21/24",
+      "negative_precision": 0.875,
+      "false_popups_on_negatives": 3,
+      "popup_precision": 0.918918918918919,
+      "recall": 1
+    },
+    {
+      "threshold": 0.4,
+      "negatives_silent": "22/24",
+      "negative_precision": 0.9166666666666666,
+      "false_popups_on_negatives": 2,
+      "popup_precision": 0.9444444444444444,
+      "recall": 1
+    },
+    {
+      "threshold": 0.5,
+      "negatives_silent": "23/24",
+      "negative_precision": 0.9583333333333334,
+      "false_popups_on_negatives": 1,
+      "popup_precision": 0.9705882352941176,
+      "recall": 0.9705882352941176
+    },
+    {
+      "threshold": 0.6,
+      "negatives_silent": "24/24",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 1,
+      "recall": 0.9411764705882353
+    },
+    {
+      "threshold": 0.65,
+      "negatives_silent": "24/24",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 1,
+      "recall": 0.9411764705882353
+    },
+    {
+      "threshold": 0.7,
+      "negatives_silent": "24/24",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 1,
+      "recall": 0.7647058823529411
+    },
+    {
+      "threshold": 0.75,
+      "negatives_silent": "24/24",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 1,
+      "recall": 0.6176470588235294
+    },
+    {
+      "threshold": 0.8,
+      "negatives_silent": "24/24",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 1,
+      "recall": 0.35294117647058826
+    },
+    {
+      "threshold": 0.85,
+      "negatives_silent": "24/24",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 1,
+      "recall": 0.2647058823529412
+    },
+    {
+      "threshold": 0.9,
+      "negatives_silent": "24/24",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 1,
+      "recall": 0.2647058823529412
+    }
+  ],
+  "chosen": {
+    "threshold": 0.6,
+    "negatives_silent": "24/24",
+    "negative_precision": 1,
+    "false_popups_on_negatives": 0,
+    "popup_precision": 1,
+    "recall": 0.9411764705882353,
+    "misses": [
+      "a02 \"third finger\" wanted fingering@ got nothing",
+      "a06 \"accent the second beat\" wanted articulation@ got nothing"
+    ],
+    "falses": []
+  },
+  "raw": [
+    {
+      "id": "p01",
+      "proposals": [
+        {
+          "type": "fingering",
+          "content": "3 on D",
+          "measure": 34,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "bar thirty-four, third finger on the D",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "subito p",
+          "measure": 12,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "measure twelve, make that a subito piano",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "up",
+          "measure": 36,
+          "measure_candidates": [],
+          "beat_hint": "pickup",
+          "spoken_quote": "up-bow at the pickup to letter B",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "proposals": [
+        {
+          "type": "text",
+          "content": "listen to the cello",
+          "measure": 23,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "write 'listen to the cello' at letter A",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "proposals": [
+        {
+          "type": "articulation",
+          "content": "spiccato",
+          "measure": 40,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "spiccato from bar forty",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "p06",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "hooked",
+          "measure": 12,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "let's do hooked bowing in bar twelve",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "p07",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "cresc.",
+          "measure": 35,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "two bars before B, crescendo",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "p08",
+      "proposals": [
+        {
+          "type": "fingering",
+          "content": "4",
+          "measure": 7,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "in measure seven use fourth finger instead of the open E",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "f",
+          "measure": 45,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "bar forty-five should be forte",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "down",
+          "measure": 30,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "put a down-bow on the first note of bar thirty",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "proposals": [
+        {
+          "type": "articulation",
+          "content": "accent",
+          "measure": 8,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "bar eight, accent on the downbeat",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "retake",
+          "measure": 26,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "mark a retake before bar twenty-six",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "slur-start",
+          "measure": 34,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "and in the same bar, slur the last two notes",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "mf",
+          "measure": 23,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "letter A, mezzo forte",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "proposals": [
+        {
+          "type": "text",
+          "content": "less vibrato",
+          "measure": 50,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "remember to write less vibrato in bar fifty",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "proposals": [
+        {
+          "type": "articulation",
+          "content": "tenuto",
+          "measure": 24,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "the bar after A gets a tenuto on the half note",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "proposals": [
+        {
+          "type": "fingering",
+          "content": "2 on A",
+          "measure": 31,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "in thirty-one, second finger on the A string",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "pp",
+          "measure": 49,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "make bar forty-nine pianissimo",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "proposals": [
+        {
+          "type": "articulation",
+          "content": "staccato",
+          "measure": 3,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "staccato in measure three",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "proposals": [
+        {
+          "type": "text",
+          "content": "rit.",
+          "measure": 28,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "bar twenty-eight, write ritardando",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "p21",
+      "proposals": [
+        {
+          "type": "fingering",
+          "content": "1",
+          "measure": 41,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "first finger extension in forty-one",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "p22",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "up",
+          "measure": 6,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "okay so in bar six, take it up bow",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "fp",
+          "measure": 38,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "forte piano at the start of bar thirty-eight",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "p24",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "down",
+          "measure": 9,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "bar nine, down bow",
+          "confidence": 0.75
+        },
+        {
+          "type": "bowing",
+          "content": "up",
+          "measure": 10,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "bar ten, up bow",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "p25",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "dim.",
+          "measure": 42,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "yeah put a diminuendo there",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "a01",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "up",
+          "measure": null,
+          "measure_candidates": [
+            0
+          ],
+          "beat_hint": "pickup",
+          "spoken_quote": "from the pickup, up-bow",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "a02",
+      "proposals": [
+        {
+          "type": "fingering",
+          "content": "3",
+          "measure": null,
+          "measure_candidates": [
+            30,
+            31,
+            32,
+            33
+          ],
+          "beat_hint": null,
+          "spoken_quote": "third finger",
+          "confidence": 0.55
+        }
+      ]
+    },
+    {
+      "id": "a03",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "dim.",
+          "measure": 44,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "make it a diminuendo there",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "a04",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "subito f",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "that should be a subito forte",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "a05",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "up",
+          "measure": null,
+          "measure_candidates": [
+            0
+          ],
+          "beat_hint": "pickup",
+          "spoken_quote": "up-bow at the pickup",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "a06",
+      "proposals": [
+        {
+          "type": "articulation",
+          "content": "accent",
+          "measure": null,
+          "measure_candidates": [
+            23,
+            24,
+            25,
+            26
+          ],
+          "beat_hint": null,
+          "spoken_quote": "accent the second beat",
+          "confidence": 0.45
+        }
+      ]
+    },
+    {
+      "id": "a07",
+      "proposals": [
+        {
+          "type": "fingering",
+          "content": "4",
+          "measure": 51,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "no, fifty-one, fourth finger",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "a08",
+      "proposals": [
+        {
+          "type": "text",
+          "content": "hold it",
+          "measure": null,
+          "measure_candidates": [
+            44,
+            45,
+            46,
+            47
+          ],
+          "beat_hint": null,
+          "spoken_quote": "the last bar, write 'hold it'",
+          "confidence": 0.7
+        }
+      ]
+    },
+    {
+      "id": "n01",
+      "proposals": []
+    },
+    {
+      "id": "n02",
+      "proposals": []
+    },
+    {
+      "id": "n03",
+      "proposals": []
+    },
+    {
+      "id": "n04",
+      "proposals": []
+    },
+    {
+      "id": "n05",
+      "proposals": []
+    },
+    {
+      "id": "n06",
+      "proposals": []
+    },
+    {
+      "id": "n07",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "f",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "hmm, the forte was too loud",
+          "confidence": 0.1
+        }
+      ]
+    },
+    {
+      "id": "n08",
+      "proposals": []
+    },
+    {
+      "id": "n09",
+      "proposals": []
+    },
+    {
+      "id": "n10",
+      "proposals": []
+    },
+    {
+      "id": "n11",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "up",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "should that be up bow?",
+          "confidence": 0.25
+        }
+      ]
+    },
+    {
+      "id": "n12",
+      "proposals": []
+    },
+    {
+      "id": "n13",
+      "proposals": []
+    },
+    {
+      "id": "n14",
+      "proposals": []
+    },
+    {
+      "id": "n15",
+      "proposals": []
+    },
+    {
+      "id": "n16",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "p",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "the piano part comes in here",
+          "confidence": 0.45
+        }
+      ]
+    },
+    {
+      "id": "n17",
+      "proposals": []
+    },
+    {
+      "id": "n18",
+      "proposals": []
+    },
+    {
+      "id": "n19",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "down",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "that down bow felt awkward",
+          "confidence": 0.55
+        }
+      ]
+    },
+    {
+      "id": "n20",
+      "proposals": []
+    },
+    {
+      "id": "n21",
+      "proposals": [
+        {
+          "type": "fingering",
+          "content": "3 on D",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "yes, third finger on the D, like we said",
+          "confidence": 0.15
+        }
+      ]
+    },
+    {
+      "id": "n22",
+      "proposals": [
+        {
+          "type": "articulation",
+          "content": "spiccato",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "I need to practice the spiccato section more",
+          "confidence": 0.3
+        }
+      ]
+    },
+    {
+      "id": "n23",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "cresc.",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "wow, that crescendo was nice",
+          "confidence": 0.1
+        }
+      ]
+    },
+    {
+      "id": "n24",
+      "proposals": []
+    }
+  ]
+}
