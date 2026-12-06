@@ -2,12 +2,14 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getPdf, getScore, listSessions, putScore, recoverSessions } from '@/lib/db';
+import { getPdf, getScore, listAnnotations, listSessions, putScore, recoverSessions } from '@/lib/db';
 import { detectScore } from '@/lib/detect/run';
-import { checkPrinted } from '@/lib/measures';
+import { checkPrinted, scoreStructure } from '@/lib/measures';
 import { openPdf } from '@/lib/pdf';
 import { fmt, usePractice } from '@/lib/session/usePractice';
-import type { Measure, Score, Session, SystemInfo } from '@/lib/types';
+import type { Annotation, Measure, Score, Session, SystemInfo } from '@/lib/types';
+import { LivePanel } from './LivePanel';
+import { useProviders } from './useProviders';
 import { PracticeBar } from './PracticeBar';
 import { Header } from './Header';
 import { MeasureLayer } from './MeasureLayer';
@@ -25,9 +27,30 @@ export function Workspace() {
   const [selected, setSelected] = useState<string | null>(null);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [toast, setToast] = useState<string | null>(null);
-  const practice = usePractice(score);
+  const [annotations, setAnnotations] = useState<Annotation[]>([]);
+  const visiblePages = useRef<number[]>([0]);
+  const providers = useProviders();
   const scoreRef = useRef<Score | null>(null);
   scoreRef.current = score ?? null;
+  const annRef = useRef<Annotation[]>([]);
+  annRef.current = annotations;
+
+  /** Score context sent with each extraction: structure, what's on screen, the last approved mark. */
+  const context = useCallback(() => {
+    const s = scoreRef.current!;
+    const vis = s.measures.filter((m) => visiblePages.current.includes(m.page));
+    const prev = annRef.current.filter((a) => a.status === 'approved').sort((a, b) => (b.decidedAt ?? 0) - (a.decidedAt ?? 0))[0];
+    return {
+      structure: scoreStructure(s.measures),
+      onScreen: vis.length ? { from: Math.min(...vis.map((m) => m.number)), to: Math.max(...vis.map((m) => m.number + (m.span ?? 1) - 1)) } : null,
+      previous: prev ? { type: prev.type, measure: prev.measure, content: prev.content } : null,
+    };
+  }, []);
+  const practice = usePractice(score, {
+    sttProvider: providers ? (providers.deepgram ? 'deepgram' : 'mock') : null,
+    context,
+    onProposals: (a) => setAnnotations((x) => [...x, ...a]),
+  });
 
   const save = useCallback(async (s: Score) => { setScore(s); await putScore(s); }, []);
 
@@ -54,6 +77,7 @@ export function Workspace() {
       const rec = await recoverSessions(id);
       if (rec.length) setToast(`Recovered ${rec.length} session${rec.length > 1 ? 's' : ''} that ended unexpectedly (${rec.map((r) => fmt(r.duration)).join(', ')} of audio saved).`);
       setSessions(await listSessions(id));
+      setAnnotations(await listAnnotations(id));
       const d = await openPdf(pdf);
       setDoc(d);
       if (s.detection.status === 'none' || s.detection.status === 'running') runDetection(s, d);
@@ -84,7 +108,7 @@ export function Workspace() {
     <>
       {live && (
         <PracticeBar state={practice.state} elapsed={practice.elapsed} saved={practice.saved} wake={practice.wake}
-          onPause={practice.pause} onResume={practice.resume} onEnd={endPractice} />
+          onPause={practice.pause} onResume={practice.resume} onEnd={endPractice} onMark={() => practice.markThis()} />
       )}
       <Header>
         <span className="piece"><b data-testid="title">{score.title}</b> · {score.pageCount} p.</span>
@@ -104,7 +128,7 @@ export function Workspace() {
       <div className="ws" onClick={() => setSelected(null)}>
         <div>
           {doc && (
-            <ScoreView doc={doc} sizes={score.pageSizes} overlay={(p) => (
+            <ScoreView doc={doc} sizes={score.pageSizes} onVisible={(v) => { if (v.length) visiblePages.current = v; }} overlay={(p) => (
               <MeasureLayer page={p} measures={score.measures} systems={score.systems} editable={editing}
                 selected={selected} onSelect={setSelected} onChange={(ms, commit) => onMeasures(ms, commit)} />
             )} />
@@ -117,8 +141,12 @@ export function Workspace() {
               onRedetect={() => doc && runDetection({ ...score, measures: [], systems: [] }, doc)}
               onDone={() => { save({ ...score, detection: { ...score.detection, reviewed: true } }); setMode('read'); setSelected(null); }} />
           )}
+          {live && (
+            <LivePanel sttProvider={practice.sttProvider} sttStatus={practice.sttStatus} transcript={practice.transcript} interim={practice.interim}
+              extractInfo={practice.extractInfo} onSay={practice.say} />
+          )}
           {practice.error && <section className="card" style={{ borderColor: 'var(--rec)' }}><p className="hint" style={{ color: 'var(--rec)', margin: 0 }}>{practice.error}</p></section>}
-          {!editing && (
+          {!editing && !live && (
             <section className="card">
               <h3>Sessions</h3>
               {sessions.length === 0 ? <p className="hint">No sessions yet. Press Start practice.</p> : (

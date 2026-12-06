@@ -1,0 +1,355 @@
+{
+  "provider": "mock",
+  "sweep": [
+    {
+      "threshold": 0.3,
+      "negatives_silent": "6/8",
+      "negative_precision": 0.75,
+      "false_popups_on_negatives": 2,
+      "popup_precision": 0.7142857142857143,
+      "recall": 0.8333333333333334
+    },
+    {
+      "threshold": 0.4,
+      "negatives_silent": "6/8",
+      "negative_precision": 0.75,
+      "false_popups_on_negatives": 2,
+      "popup_precision": 0.7142857142857143,
+      "recall": 0.8333333333333334
+    },
+    {
+      "threshold": 0.5,
+      "negatives_silent": "7/8",
+      "negative_precision": 0.875,
+      "false_popups_on_negatives": 1,
+      "popup_precision": 0.75,
+      "recall": 0.75
+    },
+    {
+      "threshold": 0.6,
+      "negatives_silent": "8/8",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 0.8,
+      "recall": 0.6666666666666666
+    },
+    {
+      "threshold": 0.65,
+      "negatives_silent": "8/8",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 0.8,
+      "recall": 0.6666666666666666
+    },
+    {
+      "threshold": 0.7,
+      "negatives_silent": "8/8",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 0.8333333333333334,
+      "recall": 0.4166666666666667
+    },
+    {
+      "threshold": 0.75,
+      "negatives_silent": "8/8",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 0.8333333333333334,
+      "recall": 0.4166666666666667
+    },
+    {
+      "threshold": 0.8,
+      "negatives_silent": "8/8",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 1,
+      "recall": 0.3333333333333333
+    },
+    {
+      "threshold": 0.85,
+      "negatives_silent": "8/8",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 1,
+      "recall": 0.16666666666666666
+    },
+    {
+      "threshold": 0.9,
+      "negatives_silent": "8/8",
+      "negative_precision": 1,
+      "false_popups_on_negatives": 0,
+      "popup_precision": 1,
+      "recall": 0.16666666666666666
+    }
+  ],
+  "chosen": {
+    "threshold": 0.6,
+    "negatives_silent": "8/8",
+    "negative_precision": 1,
+    "false_popups_on_negatives": 0,
+    "popup_precision": 0.8,
+    "recall": 0.6666666666666666,
+    "misses": [
+      "h08 \"the slur should end in bar five\" wanted bowing@5 got bowing:slur-start@5(0.75)",
+      "h09 \"note to self at letter A: breathe before the entrance\" wanted text@23 got text:to self@23(0.65)",
+      "h11 \"this one up-bow\" wanted bowing@ got nothing",
+      "h12 \"and staccato on the same notes\" wanted articulation@27/ got nothing"
+    ],
+    "falses": [
+      "h08 extra bowing:slur-start@5(0.75)",
+      "h09 extra text:to self@23(0.65)"
+    ]
+  },
+  "raw": [
+    {
+      "id": "h01",
+      "proposals": [
+        {
+          "type": "fingering",
+          "content": "0 on A",
+          "measure": 25,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "measure twenty-five, open string on the A",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "h02",
+      "proposals": [
+        {
+          "type": "articulation",
+          "content": "sul tasto",
+          "measure": 37,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "can you mark sul tasto at letter B",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "h03",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "mp",
+          "measure": 43,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "I mean bar forty-three, mezzo piano",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "h04",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "down",
+          "measure": 26,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "three bars after A, down bow",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "h05",
+      "proposals": [
+        {
+          "type": "articulation",
+          "content": "pizz",
+          "measure": 33,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "put pizz in bar thirty-three",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "h06",
+      "proposals": [
+        {
+          "type": "fingering",
+          "content": "2 on E",
+          "measure": 2,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "bar two, let's use second finger on the E",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "h07",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "sfz",
+          "measure": 48,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "in bar forty-eight, sforzando on the high note",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "h08",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "slur-start",
+          "measure": 5,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "the slur should end in bar five",
+          "confidence": 0.75
+        }
+      ]
+    },
+    {
+      "id": "h09",
+      "proposals": [
+        {
+          "type": "text",
+          "content": "to self",
+          "measure": 23,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "note to self at letter A: breathe before the entrance",
+          "confidence": 0.65
+        }
+      ]
+    },
+    {
+      "id": "h10",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "ff",
+          "measure": 39,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "bar thirty-nine needs to be fortissimo",
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "id": "h11",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "up",
+          "measure": null,
+          "measure_candidates": [
+            24,
+            25,
+            26,
+            27
+          ],
+          "beat_hint": null,
+          "spoken_quote": "this one up-bow",
+          "confidence": 0.55
+        }
+      ]
+    },
+    {
+      "id": "h12",
+      "proposals": [
+        {
+          "type": "articulation",
+          "content": "staccato",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "and staccato on the same notes",
+          "confidence": 0.45
+        }
+      ]
+    },
+    {
+      "id": "h13",
+      "proposals": []
+    },
+    {
+      "id": "h14",
+      "proposals": []
+    },
+    {
+      "id": "h15",
+      "proposals": [
+        {
+          "type": "bowing",
+          "content": "up",
+          "measure": 37,
+          "measure_candidates": [],
+          "beat_hint": null,
+          "spoken_quote": "the up bow at letter B was much better that time",
+          "confidence": 0.4
+        }
+      ]
+    },
+    {
+      "id": "h16",
+      "proposals": []
+    },
+    {
+      "id": "h17",
+      "proposals": []
+    },
+    {
+      "id": "h18",
+      "proposals": [
+        {
+          "type": "dynamic",
+          "content": "f",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "is that a forte or a mezzo forte in the print?",
+          "confidence": 0.15
+        }
+      ]
+    },
+    {
+      "id": "h19",
+      "proposals": [
+        {
+          "type": "fingering",
+          "content": "4",
+          "measure": null,
+          "measure_candidates": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "beat_hint": null,
+          "spoken_quote": "my fourth finger is so weak",
+          "confidence": 0.55
+        }
+      ]
+    },
+    {
+      "id": "h20",
+      "proposals": []
+    }
+  ]
+}

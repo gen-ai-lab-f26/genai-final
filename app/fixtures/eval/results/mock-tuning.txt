@@ -1,0 +1,19 @@
+set: extraction, provider: mock, items: 57 (24 negatives)
+threshold | negatives silent | false popups | popup precision | recall
+     0.30 |            21/24 |            3 |             92% |   100%
+     0.40 |            22/24 |            2 |             94% |   100%
+     0.50 |            23/24 |            1 |             97% |    97%
+     0.60 |            24/24 |            0 |            100% |    94%
+     0.65 |            24/24 |            0 |            100% |    94%
+     0.70 |            24/24 |            0 |            100% |    76%
+     0.75 |            24/24 |            0 |            100% |    62%
+     0.80 |            24/24 |            0 |            100% |    35%
+     0.85 |            24/24 |            0 |            100% |    26%
+     0.90 |            24/24 |            0 |            100% |    26%
+
+at the shipped threshold 0.6: negatives silent 24/24, popup precision 100%, recall 94%
+misses:
+  a02 "third finger" wanted fingering@ got nothing
+  a06 "accent the second beat" wanted articulation@ got nothing
+false or extra popups:
+  none

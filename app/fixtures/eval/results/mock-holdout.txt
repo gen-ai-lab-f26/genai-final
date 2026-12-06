@@ -1,0 +1,22 @@
+set: extraction-holdout, provider: mock, items: 20 (8 negatives)
+threshold | negatives silent | false popups | popup precision | recall
+     0.30 |              6/8 |            2 |             71% |    83%
+     0.40 |              6/8 |            2 |             71% |    83%
+     0.50 |              7/8 |            1 |             75% |    75%
+     0.60 |              8/8 |            0 |             80% |    67%
+     0.65 |              8/8 |            0 |             80% |    67%
+     0.70 |              8/8 |            0 |             83% |    42%
+     0.75 |              8/8 |            0 |             83% |    42%
+     0.80 |              8/8 |            0 |            100% |    33%
+     0.85 |              8/8 |            0 |            100% |    17%
+     0.90 |              8/8 |            0 |            100% |    17%
+
+at the shipped threshold 0.6: negatives silent 8/8, popup precision 80%, recall 67%
+misses:
+  h08 "the slur should end in bar five" wanted bowing@5 got bowing:slur-start@5(0.75)
+  h09 "note to self at letter A: breathe before the entrance" wanted text@23 got text:to self@23(0.65)
+  h11 "this one up-bow" wanted bowing@ got nothing
+  h12 "and staccato on the same notes" wanted articulation@27/ got nothing
+false or extra popups:
+  h08 extra bowing:slur-start@5(0.75)
+  h09 extra text:to self@23(0.65)

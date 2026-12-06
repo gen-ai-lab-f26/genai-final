@@ -10,7 +10,8 @@
     "postinstall": "node scripts/copy-assets.mjs",
     "test": "vitest run",
     "detect:report": "tsx scripts/detect-report.ts",
-    "e2e": "playwright test --trace off"
+    "e2e": "playwright test --trace off",
+    "eval:extract": "tsx scripts/eval-extract.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

@@ -58,6 +58,7 @@ export interface Annotation {
   confidence?: number;
   forced?: boolean; // produced by "Mark this"
   createdAt: number;
+  decidedAt?: number; // when approved or rejected
 }
 
 export interface TranscriptSegment {
