@@ -1,0 +1,11 @@
+{
+  "_about": "Utterances spoken (espeak-ng) over a synthesized violin line in practice-speech.wav. t = start second.",
+  "utterances": [
+    { "t": 6.0, "text": "one, two, three, four" },
+    { "t": 14.0, "text": "bar twelve, third finger on the D" },
+    { "t": 23.0, "text": "ugh, again" },
+    { "t": 31.0, "text": "make that a subito piano in measure fourteen" },
+    { "t": 41.0, "text": "up bow at the pickup to letter A" },
+    { "t": 50.0, "text": "okay, that was better" }
+  ]
+}

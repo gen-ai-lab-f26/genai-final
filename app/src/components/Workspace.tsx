@@ -2,11 +2,13 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getPdf, getScore, putScore } from '@/lib/db';
+import { getPdf, getScore, listSessions, putScore, recoverSessions } from '@/lib/db';
 import { detectScore } from '@/lib/detect/run';
 import { checkPrinted } from '@/lib/measures';
 import { openPdf } from '@/lib/pdf';
-import type { Measure, Score, SystemInfo } from '@/lib/types';
+import { fmt, usePractice } from '@/lib/session/usePractice';
+import type { Measure, Score, Session, SystemInfo } from '@/lib/types';
+import { PracticeBar } from './PracticeBar';
 import { Header } from './Header';
 import { MeasureLayer } from './MeasureLayer';
 import { MeasurePanel } from './MeasurePanel';
@@ -21,6 +23,9 @@ export function Workspace() {
   const [mode, setMode] = useState<Mode>('read');
   const [progress, setProgress] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [toast, setToast] = useState<string | null>(null);
+  const practice = usePractice(score);
   const scoreRef = useRef<Score | null>(null);
   scoreRef.current = score ?? null;
 
@@ -46,6 +51,9 @@ export function Workspace() {
       setScore(s ?? null);
       const pdf = s && (await getPdf(id));
       if (!s || !pdf) return;
+      const rec = await recoverSessions(id);
+      if (rec.length) setToast(`Recovered ${rec.length} session${rec.length > 1 ? 's' : ''} that ended unexpectedly (${rec.map((r) => fmt(r.duration)).join(', ')} of audio saved).`);
+      setSessions(await listSessions(id));
       const d = await openPdf(pdf);
       setDoc(d);
       if (s.detection.status === 'none' || s.detection.status === 'running') runDetection(s, d);
@@ -60,15 +68,31 @@ export function Workspace() {
     if (commit) save(next); else setScore(next);
   }, [save]);
 
+  useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), 6000); return () => clearTimeout(t); } }, [toast]);
+
+  async function endPractice() {
+    const done = await practice.stop();
+    if (done) setSessions(await listSessions(done.scoreId));
+  }
+
   if (score === undefined) return <div className="empty">Loading score…</div>;
   if (score === null) return (<><Header /><div className="empty">That score isn’t on this device. <a href="/">Back to your scores</a></div></>);
 
-  const editing = mode === 'measures';
+  const editing = mode === 'measures' && practice.state === 'idle';
+  const live = practice.state !== 'idle';
   return (
     <>
+      {live && (
+        <PracticeBar state={practice.state} elapsed={practice.elapsed} saved={practice.saved} wake={practice.wake}
+          onPause={practice.pause} onResume={practice.resume} onEnd={endPractice} />
+      )}
       <Header>
         <span className="piece"><b data-testid="title">{score.title}</b> · {score.pageCount} p.</span>
         <span className="spacer" />
+        {!live && (
+          <button className="btn rec" data-testid="start" onClick={practice.start} disabled={score.detection.status !== 'done'}
+            title={score.detection.reviewed ? '' : 'Measures not checked yet: numbers may be off'}>● Start practice</button>
+        )}
         <div className="modes">
           <button className={`btn${mode === 'read' ? ' on' : ''}`} onClick={() => setMode('read')}>Score</button>
           <button className={`btn${editing ? ' on' : ''}`} data-testid="mode-measures" onClick={() => setMode('measures')}>
@@ -93,12 +117,30 @@ export function Workspace() {
               onRedetect={() => doc && runDetection({ ...score, measures: [], systems: [] }, doc)}
               onDone={() => { save({ ...score, detection: { ...score.detection, reviewed: true } }); setMode('read'); setSelected(null); }} />
           )}
+          {practice.error && <section className="card" style={{ borderColor: 'var(--rec)' }}><p className="hint" style={{ color: 'var(--rec)', margin: 0 }}>{practice.error}</p></section>}
+          {!editing && (
+            <section className="card">
+              <h3>Sessions</h3>
+              {sessions.length === 0 ? <p className="hint">No sessions yet. Press Start practice.</p> : (
+                <ul className="sesslist" data-testid="sesslist">
+                  {sessions.map((x) => (
+                    <li key={x.id} data-testid="session" data-duration={x.duration.toFixed(1)}>
+                      <span>{new Date(x.startedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                      <span className="hint">{fmt(x.duration)}</span>
+                      {x.recovered && <span className="badge warn" title="The tab closed mid-session; audio up to the last saved chunk was kept.">recovered</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
           {score.detection.status === 'error' && (
             <section className="card"><h3>Detection failed</h3><p className="hint">{score.detection.error}</p>
               <button className="btn" onClick={() => doc && runDetection(score, doc)}>Try again</button></section>
           )}
         </aside>
       </div>
+      {toast && <div className="toast" data-testid="toast">{toast}</div>}
     </>
   );
 }

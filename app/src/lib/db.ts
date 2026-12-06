@@ -5,7 +5,7 @@
  */
 'use client';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { Annotation, AudioChunk, Score, Session } from './types';
+import type { Annotation, AudioChunk, Score, Session, TranscriptSegment } from './types';
 
 interface StandDB extends DBSchema {
   scores: { key: string; value: Score };
@@ -58,12 +58,26 @@ export async function listSessions(scoreId: string) {
 }
 export async function getSession(id: string) { return (await db()).get('sessions', id); }
 export async function putSession(s: Session) { await (await db()).put('sessions', s); }
+/** Read-modify-write a session in one transaction (so a concurrent chunk write isn't lost). */
+export async function updateSession(id: string, f: (s: Session) => Session) {
+  const tx = (await db()).transaction('sessions', 'readwrite');
+  const s = await tx.store.get(id);
+  if (s) await tx.store.put(f(s));
+  await tx.done;
+}
 /** Store one audio chunk and bump the session's duration in the same transaction. */
 export async function appendChunk(c: AudioChunk) {
   const tx = (await db()).transaction(['chunks', 'sessions'], 'readwrite');
   await tx.objectStore('chunks').put(c);
   const s = await tx.objectStore('sessions').get(c.sessionId);
   if (s) await tx.objectStore('sessions').put({ ...s, duration: Math.max(s.duration, c.t), chunkCount: Math.max(s.chunkCount, c.seq + 1) });
+  await tx.done;
+}
+/** Append transcript segments without racing the chunk writer (same store, separate transaction). */
+export async function appendTranscript(sessionId: string, segs: TranscriptSegment[]) {
+  const tx = (await db()).transaction('sessions', 'readwrite');
+  const s = await tx.store.get(sessionId);
+  if (s) await tx.store.put({ ...s, transcript: [...s.transcript, ...segs] });
   await tx.done;
 }
 export async function getChunks(sessionId: string) {
@@ -84,7 +98,7 @@ export async function recoverSessions(scoreId: string) {
   for (const s of await listSessions(scoreId)) {
     if (!s.endedAt) {
       const fixed = { ...s, endedAt: s.startedAt + s.duration * 1000, recovered: true };
-      await putSession(fixed);
+      await updateSession(s.id, (x) => ({ ...x, endedAt: fixed.endedAt, recovered: true }));
       out.push(fixed);
     }
   }
