@@ -1,0 +1,21 @@
+fixture                              page  boxes(det/exp)  systems(det/exp)  flagged  per-system
+beethoven-op18-1-ii-violin1             1     40/40         10/10             0     4,4,4,4,4,4,4,3,5,4  (exp 4,4,4,4,4,4,4,3,5,4)
+beethoven-op18-1-ii-violin1             2     40/40         10/10             0     4,4,3,4,5,5,4,4,4,3  (exp 4,4,3,4,5,5,4,4,4,3)
+beethoven-op18-1-ii-violin1             3     30/30         10/10             0     4,5,3,4,2,2,2,4,2,2  (exp 4,5,3,4,2,2,2,4,2,2)
+mozart-k80-i-cello                      1     67/67         12/12             0     5,6,6,5,6,6,6,6,6,6,6,3  (exp 5,6,6,5,6,6,6,6,6,6,6,3)
+haydn-op74-1-iii-viola                  1     96/96         11/11             0     8,9,10,8,10,10,8,8,8,9,8  (exp 8,9,10,8,10,10,8,8,8,9,8)
+haydn-op74-1-iii-viola                  2     17/17          3/3              0     8,7,2  (exp 8,7,2)
+etude-pickup-multirest-violin           1     42/42          7/7              0     6,7,6,6,6,6,5  (exp 6,7,6,6,6,6,5)
+beethoven-violin1-p1-phone-scan         1     38/40         10/10            10     4,4,3,4,4,4,4,2,5,4  (exp 4,4,4,4,4,4,4,3,5,4)
+      flags: skewed scan
+      flags: skewed scan
+      flags: skewed scan
+      flags: skewed scan
+      flags: skewed scan
+      flags: skewed scan
+      flags: skewed scan
+      flags: skewed scan
+      flags: skewed scan
+      flags: skewed scan
+
+pages with exact box count: 7/8; systems with exact box count: 71/73

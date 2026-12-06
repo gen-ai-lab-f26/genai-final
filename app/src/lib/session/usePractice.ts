@@ -38,7 +38,8 @@ export function usePractice(score: Score | null | undefined, opts: { sttProvider
   const sessionRef = useRef<Session | null>(null);
   const seen = useRef(new Set<string>());
   const optsRef = useRef(opts);
-  optsRef.current = opts;
+  useEffect(() => { optsRef.current = opts; });
+  const [sttProvider, setSttProvider] = useState<'deepgram' | 'mock' | null>(null);
 
   /** Send the recent transcript to /api/extract; store anything proposed as 'proposed' annotations. */
   const runExtraction = useCallback((forced: boolean) => {
@@ -129,6 +130,7 @@ export function usePractice(score: Score | null | undefined, opts: { sttProvider
       const engine: Stt = opts.sttProvider === 'deepgram' ? new DeepgramStt(ev) : new MockStt(ev);
       await updateSession(s.id, (x) => ({ ...x, sttProvider: engine.provider }));
       stt.current = engine;
+      setSttProvider(engine.provider);
       // transcription is best effort: if it fails the session keeps recording
       engine.start(ms, () => r.elapsed()).catch((e) => setSttStatus(`not transcribing: ${e.message}`));
       setSession(s);
@@ -181,7 +183,7 @@ export function usePractice(score: Score | null | undefined, opts: { sttProvider
     return () => window.removeEventListener('beforeunload', h);
   }, [state]);
 
-  return { state, session, elapsed, saved, wake, error, start, pause, resume, stop, recorder: rec, transcript, interim, sttStatus, extractInfo, markThis, say, sttProvider: stt.current?.provider ?? opts.sttProvider };
+  return { state, session, elapsed, saved, wake, error, start, pause, resume, stop, transcript, interim, sttStatus, extractInfo, markThis, say, sttProvider: sttProvider ?? opts.sttProvider };
 }
 
 export const fmt = (s: number) => {

@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { marksWidth, runs, TYPE_LABEL } from '@/lib/glyphs';
 import { findMeasure } from '@/lib/measures';
 import { anchor, beatFraction, clampOffset, zoneOf } from '@/lib/placement';
@@ -66,7 +66,11 @@ export function AnnotationLayer({ page, size, measures, systems, marks, ghostId,
       el.removeEventListener('pointerup', up);
       setDrag(null);
       if (moved) onChange({ ...it.a, offset: cur });
-      else setSel((s) => (s === it.a.id ? null : it.a.id));
+      else {
+        // a tap plays the moment it was said (when there's a recording) and opens the editor
+        if (sel !== it.a.id) onPlay?.(it.a);
+        setSel((s) => (s === it.a.id ? null : it.a.id));
+      }
     };
     el.addEventListener('pointermove', move as EventListener);
     el.addEventListener('pointerup', up);
@@ -102,6 +106,11 @@ export function AnnotationLayer({ page, size, measures, systems, marks, ghostId,
 }
 
 function MarkEditor({ a, left, top, onClose, onChange, onDelete, onPlay }: { a: Annotation; left: number; top: number; onClose: () => void; onChange: (a: Annotation) => void; onDelete: (a: Annotation) => void; onPlay?: (a: Annotation) => void }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [onClose]);
   const [type, setType] = useState<AnnotationType>(a.type);
   const [content, setContent] = useState(a.content);
   const [measure, setMeasure] = useState(String(a.measure ?? ''));

@@ -33,7 +33,7 @@ function Page({ doc, index, size, children, onShown }: { doc: PDFDocumentProxy; 
   const [near, setNear] = useState(false);
   const [rendered, setRendered] = useState(false);
   const shownCb = useRef(onShown);
-  shownCb.current = onShown;
+  useEffect(() => { shownCb.current = onShown; });
 
   useEffect(() => {
     const el = ref.current!;

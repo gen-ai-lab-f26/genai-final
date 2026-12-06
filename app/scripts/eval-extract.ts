@@ -86,6 +86,6 @@ async function main() {
   console.log('misses:\n  ' + (chosen.misses.join('\n  ') || 'none'));
   console.log('false or extra popups:\n  ' + (chosen.falses.join('\n  ') || 'none'));
   const out = arg('--json');
-  if (out) writeFileSync(out, JSON.stringify({ provider, sweep: sweep.map(({ misses, falses, ...s }) => s), chosen, raw: results.map((r) => ({ id: r.item.id, proposals: r.all })) }, null, 2));
+  if (out) writeFileSync(out, JSON.stringify({ provider, sweep: sweep.map((s) => ({ ...s, misses: undefined, falses: undefined })), chosen, raw: results.map((r) => ({ id: r.item.id, proposals: r.all })) }, null, 2));
 }
 main();

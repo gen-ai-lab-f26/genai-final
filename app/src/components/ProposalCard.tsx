@@ -25,18 +25,18 @@ interface Props {
   onNext?: () => void;
 }
 
-/** One proposed mark: preview, measure (or candidates to pick from), quote; approve / edit / reject. */
+/**
+ * One proposed mark: preview, measure (or candidates to pick from), quote; approve / edit / reject.
+ * Render it with key={a.id} so a different proposal starts from fresh state.
+ */
 export function ProposalCard({ a, valid, mock, onApprove, onReject, onShow, keys, index, count, onPrev, onNext }: Props) {
   const [edit, setEdit] = useState(false);
   const [draft, setDraft] = useState(a);
+  const [chosen, setChosen] = useState<number | null>(a.measure); // measure, or the candidate picked
   const [measureText, setMeasureText] = useState(a.measure != null ? String(a.measure) : '');
-  useEffect(() => { setDraft(a); setEdit(false); setMeasureText(a.measure != null ? String(a.measure) : ''); }, [a]);
 
   const cur = edit ? draft : a;
-  const pick = (n: number) => { setDraft((d) => ({ ...d, measure: n })); setMeasureText(String(n)); if (!edit) onShowAndSet(n); };
-  const [chosen, setChosen] = useState<number | null>(a.measure);
-  useEffect(() => setChosen(a.measure), [a]);
-  function onShowAndSet(n: number) { setChosen(n); onShow?.(n); }
+  const pick = (n: number) => { setChosen(n); setMeasureText(String(n)); onShow?.(n); };
   const measure = edit ? (/^\d+$/.test(measureText) ? Number(measureText) : null) : chosen;
   const ready = measure != null && valid(measure) && cur.content.trim() !== '';
 
@@ -53,7 +53,7 @@ export function ProposalCard({ a, valid, mock, onApprove, onReject, onShow, keys
       const k = e.key.toLowerCase();
       if (k === 'a' || e.key === 'PageDown') { e.preventDefault(); approve(); }
       else if (k === 'x' || e.key === 'Delete') { e.preventDefault(); onReject(a); }
-      else if (k === 'e') { e.preventDefault(); setEdit(true); }
+      else if (k === 'e') { e.preventDefault(); setMeasureText(chosen != null ? String(chosen) : ''); setEdit(true); }
       else if (k === '[' ) onPrev?.();
       else if (k === ']') onNext?.();
       else if (/^[1-9]$/.test(k) && a.measureCandidates?.[Number(k) - 1] != null) pick(a.measureCandidates[Number(k) - 1]);
@@ -116,8 +116,8 @@ export function ProposalCard({ a, valid, mock, onApprove, onReject, onShow, keys
       )}
       <div className="actions">
         <button className="btn ok" data-testid="approve" disabled={!ready} onClick={approve}>Approve <kbd>A</kbd></button>
-        {!edit && <button className="btn" data-testid="edit" onClick={() => setEdit(true)}>Edit <kbd>E</kbd></button>}
-        {edit && <button className="btn" onClick={() => { setEdit(false); setDraft(a); }}>Cancel edit</button>}
+        {!edit && <button className="btn" data-testid="edit" onClick={() => { setMeasureText(chosen != null ? String(chosen) : ''); setEdit(true); }}>Edit <kbd>E</kbd></button>}
+        {edit && <button className="btn" onClick={() => { setEdit(false); setDraft(a); setMeasureText(chosen != null ? String(chosen) : ''); }}>Cancel edit</button>}
         <button className="btn" data-testid="reject" onClick={() => onReject(a)}>Reject <kbd>X</kbd></button>
       </div>
     </div>

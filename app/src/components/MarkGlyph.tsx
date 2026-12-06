@@ -5,12 +5,12 @@ import type { AnnotationType } from '@/lib/types';
 /** Draws one mark as SVG, baseline-left at (x, y), with `sp` = one staff space in SVG units. */
 export function MarkGlyph({ type, content, x, y, sp }: { type: AnnotationType; content: string; x: number; y: number; sp: number }) {
   const rs = runs(type, content);
-  let cx = x;
+  // left edge of each run: previous runs' widths plus a small gap
+  const starts = rs.map((_, i) => x + rs.slice(0, i).reduce((acc, r) => acc + (runWidth(r) + 0.4) * sp, 0));
   return (
     <>
       {rs.map((r, i) => {
-        const at = cx;
-        cx += (runWidth(r) + 0.4) * sp;
+        const at = starts[i];
         if (r.kind === 'arc') {
           const w = r.width * sp, h = sp * 1.1;
           const d = r.dir === 'full' ? `M${at},${y} Q${at + w / 2},${y - h * 2} ${at + w},${y}`

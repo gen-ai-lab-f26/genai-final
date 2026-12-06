@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stand: live practice annotation (v1)
 
-## Getting Started
+The first working version of the loop in
+[docs/superpowers/specs/2026-12-06-live-practice-annotation-design.md](../docs/superpowers/specs/2026-12-06-live-practice-annotation-design.md):
+upload a PDF part, check the detected measures, practice with the recording on, say what belongs on
+the music, approve it from a corner card, see it pencilled on the score, and play back any session
+from the moment a mark was spoken.
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+ANTHROPIC_API_KEY=... DEEPGRAM_API_KEY=... npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Both keys are read on the server only. Without a key, that part runs on a clearly marked mock:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Missing key | Stand-in | How it shows |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Measure reading returns nothing (numbering by counting only); annotation extraction uses keyword rules (`src/lib/extract/rules.ts`) | striped MOCK MODE banner, `mock` badges on the Measures panel and every proposal card |
+| `DEEPGRAM_API_KEY` | `MockStt`: doesn't listen; a "Type what you'd say" box stands in for speech | banner, `mock` badge in the Listening panel |
 
-## Learn More
+`STAND_FORCE_MOCK=1` forces both mocks even with keys set (the e2e suite uses it so it is deterministic).
 
-To learn more about Next.js, take a look at the following resources:
+## Checks
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm test                 # unit: detection vs hand counts, numbering/edit tools, extraction
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run detect:report    # per-page detected vs expected measure counts on the fixtures
+```
 
-## Deploy on Vercel
+```bash
+npm run eval:extract     # extraction eval (Claude if ANTHROPIC_API_KEY is set, else the mock)
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run eval:extract -- --set extraction-holdout
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run e2e              # Playwright, fake mic = fixtures/audio/practice-speech.wav
+```
+
+The e2e config builds the app and starts it on port 3210 with Chrome's
+`--use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<wav>`.
+
+## Layout
+
+- `src/lib/db.ts`: the single data-access module (IndexedDB: scores, PDFs, sessions, audio chunks, annotations)
+- `src/lib/detect/staff.ts`: image analysis (staves, barlines, skew); `src/lib/detect/run.ts` runs it per page and asks `/api/measures/read` (Claude vision) for printed numbers, letters, multi-rests, pickups
+- `src/lib/measures.ts`: numbering and the correction edits
+- `src/lib/session/`: recorder (3 s chunks straight to IndexedDB), wake lock, the practice hook
+- `src/lib/stt/`: Deepgram streaming client and the mock
+- `src/lib/extract/`: tool schema, prompt, Claude call, rule mock, threshold
+- `src/app/api/`: `measures/read`, `extract`, `stt/token` (short-lived Deepgram token), `status`
+- `src/components/`: workspace, measure layer and panel, popup queue, annotation overlay, session player
+
+## Fixtures
+
+- `fixtures/scores/`: public-domain parts engraved with Verovio from music21-corpus encodings
+  (`generate.py`), a simulated phone scan (`make_scan.py`), and hand-counted `expected.json`.
+- `fixtures/audio/practice-speech.wav`: espeak-ng speech over a synthesized bowed-string line
+  (`python3 fixtures/audio/make_wav.py`; utterances and timings in `script.json`).
+- `fixtures/eval/`: extraction eval sets and saved results.

@@ -24,7 +24,7 @@ export function PopupQueue({ queue, valid, mock, onApprove, onReject, onShow, on
   if (!a) return null;
   return (
     <div className="card popup" role="dialog" aria-modal="false" aria-label="Proposed annotation" data-testid="popup">
-      <ProposalCard a={a} valid={valid} mock={mock} keys index={idx} count={queue.length}
+      <ProposalCard key={a.id} a={a} valid={valid} mock={mock} keys index={idx} count={queue.length}
         onApprove={onApprove} onReject={onReject} onShow={onShow}
         onPrev={() => setI((idx - 1 + queue.length) % queue.length)} onNext={() => setI((idx + 1) % queue.length)} />
     </div>

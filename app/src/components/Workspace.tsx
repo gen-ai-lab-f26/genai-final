@@ -1,5 +1,6 @@
 'use client';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { deleteAnnotation, getPdf, getScore, listAnnotations, listSessions, putAnnotation, putScore, recoverSessions } from '@/lib/db';
@@ -14,6 +15,7 @@ import { PopupQueue } from './PopupQueue';
 import { ProposalCard } from './ProposalCard';
 import { useProviders } from './useProviders';
 import { PracticeBar } from './PracticeBar';
+import { SessionPlayer } from './SessionPlayer';
 import { Header } from './Header';
 import { MeasureLayer } from './MeasureLayer';
 import { MeasurePanel } from './MeasurePanel';
@@ -33,12 +35,13 @@ export function Workspace() {
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [highlight, setHighlight] = useState<number[]>([]);
   const [ghost, setGhost] = useState<Annotation | null>(null);
+  const [player, setPlayer] = useState<{ id: string; seek: { t: number; n: number } | null } | null>(null);
   const visiblePages = useRef<number[]>([0]);
   const providers = useProviders();
+  // latest values for callbacks that outlive a render (extraction context, End)
   const scoreRef = useRef<Score | null>(null);
-  scoreRef.current = score ?? null;
   const annRef = useRef<Annotation[]>([]);
-  annRef.current = annotations;
+  useEffect(() => { scoreRef.current = score ?? null; annRef.current = annotations; });
 
   /** Score context sent with each extraction: structure, what's on screen, the last approved mark. */
   const context = useCallback(() => {
@@ -131,6 +134,12 @@ export function Workspace() {
     document.querySelector(`.page [data-measure="${n}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
+  /** Tap on a mark / marker: open its session and play from a few seconds before it was said. */
+  const playMark = (a: Annotation) => {
+    if (!a.sessionId || a.t == null) return;
+    setPlayer({ id: a.sessionId, seek: { t: a.t, n: Date.now() } });
+  };
+
   async function endPractice() {
     const done = await practice.stop();
     if (!done) return;
@@ -142,7 +151,7 @@ export function Workspace() {
   }
 
   if (score === undefined) return <div className="empty">Loading score…</div>;
-  if (score === null) return (<><Header /><div className="empty">That score isn’t on this device. <a href="/">Back to your scores</a></div></>);
+  if (score === null) return (<><Header /><div className="empty">That score isn’t on this device. <Link href="/">Back to your scores</Link></div></>);
 
   const editing = mode === 'measures' && practice.state === 'idle';
   const live = practice.state !== 'idle';
@@ -179,10 +188,10 @@ export function Workspace() {
               <>
                 <MeasureLayer page={p} measures={score.measures} systems={score.systems} editable={editing}
                   selected={selected} onSelect={setSelected} onChange={(ms, commit) => onMeasures(ms, commit)}
-                  highlight={live || review.length ? highlight : []} />
+                  highlight={editing ? [] : highlight} />
                 {!editing && (
                   <AnnotationLayer page={p} size={score.pageSizes[p]} measures={score.measures} systems={score.systems} marks={marks}
-                    ghostId={ghost?.id} interactive onChange={saveMark} onDelete={removeMark} />
+                    ghostId={ghost?.id} interactive onChange={saveMark} onDelete={removeMark} onPlay={live ? undefined : playMark} />
                 )}
               </>
             )} />
@@ -212,18 +221,28 @@ export function Workspace() {
             </section>
           )}
           {practice.error && <section className="card" style={{ borderColor: 'var(--rec)' }}><p className="hint" style={{ color: 'var(--rec)', margin: 0 }}>{practice.error}</p></section>}
+          {!editing && !live && player && sessions.find((x) => x.id === player.id) && (
+            <SessionPlayer key={player.id} session={sessions.find((x) => x.id === player.id)!} seek={player.seek}
+              marks={annotations.filter((a) => a.sessionId === player.id)} onClose={() => setPlayer(null)}
+              onShowMark={(a) => { if (a.measure != null) showMeasure(a.measure); }} />
+          )}
           {!editing && !live && (
             <section className="card">
               <h3>Sessions</h3>
               {sessions.length === 0 ? <p className="hint">No sessions yet. Press Start practice.</p> : (
                 <ul className="sesslist" data-testid="sesslist">
-                  {sessions.map((x) => (
-                    <li key={x.id} data-testid="session" data-duration={x.duration.toFixed(1)}>
-                      <span>{new Date(x.startedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                      <span className="hint">{fmt(x.duration)}</span>
-                      {x.recovered && <span className="badge warn" title="The tab closed mid-session; audio up to the last saved chunk was kept.">recovered</span>}
-                    </li>
-                  ))}
+                  {sessions.map((x) => {
+                    const n = annotations.filter((a) => a.sessionId === x.id && a.status === 'approved').length;
+                    const open = annotations.filter((a) => a.sessionId === x.id && a.status === 'proposed').length;
+                    return (
+                      <li key={x.id} data-testid="session" data-duration={x.duration.toFixed(1)} className={player?.id === x.id ? 'cur' : ''}>
+                        <button className="btn small" data-testid="open-session" onClick={() => setPlayer({ id: x.id, seek: null })} aria-label="Play session">▶</button>
+                        <span>{new Date(x.startedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                        <span className="hint" data-testid="session-meta">{fmt(x.duration)} · {n} mark{n === 1 ? '' : 's'}{open ? ` · ${open} to review` : ''}</span>
+                        {x.recovered && <span className="badge warn" title="The tab closed mid-session; audio up to the last saved chunk was kept.">recovered</span>}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </section>

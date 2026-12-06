@@ -1,6 +1,6 @@
 /** Milestone 6: approved marks drawn on the score, placed per type, draggable within the measure, editable. */
 import { expect, test, type Page } from '@playwright/test';
-import { startPractice, uploadReady } from './helpers';
+import { idbAll, startPractice, uploadReady } from './helpers';
 
 const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
 /** A measure's box and a mark's baseline anchor, both as fractions of the page. */
@@ -71,6 +71,8 @@ test('marks are drawn where the spec puts them, can be dragged and edited, and p
   await f.click();
   await page.getByTestId('mark-content').fill('2 on A');
   await page.getByTestId('mark-save').click();
+  await expect(page.getByTestId('mark-editor')).toBeHidden();
+  await expect.poll(async () => (await idbAll<{ type: string; content: string }>(page, 'annotations')).find((a) => a.type === 'fingering')?.content).toBe('2 on A');
   await expect(page.locator('[data-testid=mark][data-type=fingering]')).toHaveAttribute('data-measure', '30');
 
   await page.reload();
