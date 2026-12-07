@@ -11,12 +11,15 @@
     "test": "vitest run",
     "detect:report": "tsx scripts/detect-report.ts",
     "e2e": "playwright test --trace off",
-    "eval:extract": "tsx scripts/eval-extract.ts"
+    "eval:extract": "tsx scripts/eval-extract.ts",
+    "model:fetch": "node scripts/fetch-model.mjs",
+    "model:report": "tsx scripts/model-report.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "idb": "^8.0.4",
     "next": "16.5.0",
+    "onnxruntime-node": "^1.31.1",
     "pdfjs-dist": "^5.7.284",
     "react": "19.3.1",
     "react-dom": "19.3.1",

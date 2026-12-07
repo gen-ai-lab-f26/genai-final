@@ -43,3 +43,6 @@ next-env.d.ts
 public/pdf.worker.min.mjs
 test-results/
 playwright-report/
+
+# trained measure model (npm run model:fetch)
+/models/

@@ -25,6 +25,22 @@ Both keys are read on the server only. Without a key, that part runs on a clearl
 
 `STAND_FORCE_MOCK=1` forces both mocks even with keys set (the e2e suite uses it so it is deterministic).
 
+### Trained measure model (optional, recommended for piano and scans)
+
+```bash
+npm run model:fetch      # downloads models/measures.onnx (~114 MB)
+```
+
+Measure boxes come from image analysis (`src/lib/detect/staff.ts`), which is exact on
+single-staff parts but splits the hands or misses barlines on many piano scores and scans.
+With the model installed, the server also runs [MeasureDetector](https://github.com/OMR-Research/MeasureDetector)
+(Pacha & Waloschek, MIT; Faster R-CNN converted to ONNX by `scripts/convert-model.py`, about 4 s
+a page on CPU), and `src/lib/detect/model.ts` picks, line by line, whichever reading fits:
+the model for multi-staff lines and pages the image analysis can't read, the image analysis
+everywhere else. The Measures panel says how many pages the model read. Without the file, or
+with `STAND_DETECTOR=heuristic`, only the image analysis runs. `npm run model:report` scores
+the combination on the fixtures.
+
 ## Checks
 
 The tests need two things `npm install` doesn't provide:
@@ -59,7 +75,7 @@ The e2e config builds the app and starts it on port 3210 with Chrome's
 ## Layout
 
 - `src/lib/db.ts`: the single data-access module (IndexedDB: scores, PDFs, sessions, audio chunks, annotations)
-- `src/lib/detect/staff.ts`: image analysis (staves, barlines, skew); `src/lib/detect/run.ts` runs it per page and asks `/api/measures/read` (Claude vision) for printed numbers, letters, multi-rests, pickups
+- `src/lib/detect/staff.ts`: image analysis (staves, barlines, skew); `src/lib/detect/model.ts` combines it with the trained model's boxes (`src/app/api/measures/detect`); `src/lib/detect/run.ts` runs it per page and asks `/api/measures/read` (Claude vision) for printed numbers, letters, multi-rests, pickups
 - `src/lib/measures.ts`: numbering and the correction edits
 - `src/lib/session/`: recorder (3 s chunks straight to IndexedDB), wake lock, the practice hook
 - `src/lib/stt/`: Deepgram streaming client and the mock
@@ -70,7 +86,8 @@ The e2e config builds the app and starts it on port 3210 with Chrome's
 ## Fixtures
 
 - `fixtures/scores/`: public-domain parts engraved with Verovio from music21-corpus encodings
-  (`generate.py`), a simulated phone scan (`make_scan.py`), and hand-counted `expected.json`.
+  (`generate.py`), a simulated phone scan (`make_scan.py`), and hand-counted `expected.json`;
+  `rachmaninoff-prelude-op3-2-piano-lilypond.pdf` is from the Mutopia Project (CC BY-SA 4.0).
 - `fixtures/audio/practice-speech.wav`: espeak-ng speech over a synthesized bowed-string line
   (`python3 fixtures/audio/make_wav.py`; utterances and timings in `script.json`).
 - `fixtures/eval/`: extraction eval sets and saved results.

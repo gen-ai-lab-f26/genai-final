@@ -1,6 +1,6 @@
 /** Milestone 2: in-browser detection on fixtures, flagged systems highlighted, and every correction tool. */
 import { expect, test, type Page } from '@playwright/test';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 
 const fx = (f: string) => path.resolve(__dirname, '../fixtures/scores', f);
@@ -98,3 +98,15 @@ for (const [f, folded] of [['joplin-maple-leaf-rag-piano', 2], ['schumann-clara-
     await expect(page.getByTestId('sysflag')).toHaveCount(folded);
   });
 }
+
+// LilyPond-engraved piano score the image analysis alone gets wrong: the trained model
+// (models/measures.onnx, `npm run model:fetch`) reads the lines it can't.
+test('rachmaninoff (LilyPond): the trained model reads the grand staves', async ({ page }) => {
+  test.skip(!existsSync(path.resolve(__dirname, '../models/measures.onnx')), 'measure model not installed');
+  test.setTimeout(120_000);
+  await upload(page, 'rachmaninoff-prelude-op3-2-piano-lilypond.pdf');
+  await expect(page.getByTestId('model-note')).toContainText('trained measure model read');
+  // pages 1-3: 13 + 18 + 17 measures; page 4 is 15 (one sliver box at a line start)
+  await expect(page.getByTestId('mbox')).toHaveCount(63);
+  await page.screenshot({ path: 'test-results/m2-rachmaninoff.png', fullPage: true });
+});
