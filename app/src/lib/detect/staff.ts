@@ -26,6 +26,7 @@ export interface DetectedSystem {
   staffSpace: number; // in page-relative height units
   measures: DetectedMeasure[];
   flags: string[];
+  staves?: number; // staves joined into this system (image analysis only)
 }
 
 export interface DetectedPage {
@@ -474,6 +475,7 @@ export function detectPage(g: Gray): DetectedPage {
       staffSpace: sp / h,
       measures: segs.map(([a, b]) => ({ bbox: toBox(a.x, st.top, b.x, st.bottom) })),
       flags: Array.from(new Set(flags)),
+      staves: sys.length,
     };
   });
   return { systems, skewDeg: skew, flags: pageFlags };

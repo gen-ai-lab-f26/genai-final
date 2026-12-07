@@ -25,6 +25,13 @@ export function MeasurePanel({ score, selected, onChange, onRedetect, onDone }: 
           {new Set(ms.map((x) => x.page + ':' + x.system)).size} systems, {ms.length} boxes, numbered {ms[0]?.number ?? '–'}–{ms.length ? Math.max(...ms.map((x) => x.number + (x.span ?? 1) - 1)) : '–'}.
           {' '}Drag a box edge to move a barline. <kbd>Shift</kbd>-click inside a box to split it there.
         </p>
+        {score.detection.modelPages != null && (
+          <p className="hint" data-testid="model-note">
+            {score.detection.modelPages > 0
+              ? <>The trained measure model read {score.detection.modelPages} of {score.pageCount} page{score.pageCount === 1 ? '' : 's'} (multi-staff or hard-to-read lines); image analysis read the rest.</>
+              : <>Image analysis read every page; the trained measure model wasn&apos;t needed.</>}
+          </p>
+        )}
         {score.detection.visionProvider === 'mock' && (
           <p className="hint" data-testid="vision-mock"><span className="badge mock">mock</span> Printed numbers, rehearsal letters, multi-measure rests and pickups were <b>not read</b> (no Claude key). Numbering is by counting boxes only — check it against the print.</p>
         )}

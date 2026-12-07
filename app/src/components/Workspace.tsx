@@ -67,7 +67,7 @@ export function Workspace() {
     await save({ ...s, detection: { status: 'running' } });
     try {
       const r = await detectScore(d, setProgress);
-      const next: Score = { ...s, measures: r.measures, systems: r.systems, detection: { status: 'done', visionProvider: r.provider } };
+      const next: Score = { ...s, measures: r.measures, systems: r.systems, detection: { status: 'done', visionProvider: r.provider, modelPages: r.modelPages } };
       await save(next);
       setMode('measures'); // first look always goes through the check
     } catch (e) {
