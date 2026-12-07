@@ -11,7 +11,7 @@ describe('measure detection on fixtures', () => {
   it('prints the per-page report', () => {
     const lines = rows.map((r) => `${r.fixture} p${r.page}: detected ${r.boxes} / expected ${r.expBoxes} boxes, ${r.systems}/${r.expSystems} systems, ${r.flagged} flagged`);
     console.log(lines.join('\n'));
-    expect(rows.length).toBe(8);
+    expect(rows.length).toBe(13); // 8 string-part pages + 5 piano (grand staff) pages
   });
   for (const r of rows.filter((r) => !expected[r.fixture].scan)) {
     it(`${r.fixture} page ${r.page}: every system has the hand-counted number of boxes`, () => {

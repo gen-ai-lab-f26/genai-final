@@ -22,5 +22,56 @@
     "source": "music21 corpus: None (part 0)",
     "pages": 1,
     "musicxml_measures": 53
+  },
+  "joplin-maple-leaf-rag-piano": {
+    "title": "Joplin - Maple Leaf Rag - Piano",
+    "source": "music21 corpus: joplin/maple_leaf_rag.mxl (part 0)",
+    "pages": 3,
+    "musicxml_measures": 85,
+    "measures_per_system": [
+      [
+        5,
+        5,
+        6,
+        6,
+        6
+      ],
+      [
+        7,
+        6,
+        6,
+        5,
+        6
+      ],
+      [
+        6,
+        5,
+        6,
+        6,
+        4
+      ]
+    ]
+  },
+  "schumann-clara-polonaise-op1-1-piano": {
+    "title": "Clara Schumann - Polonaise Op. 1 No. 1 - Piano",
+    "source": "music21 corpus: schumann_clara/polonaise_op1n1.mxl (part 0)",
+    "pages": 2,
+    "musicxml_measures": 40,
+    "measures_per_system": [
+      [
+        4,
+        3,
+        4,
+        5,
+        4
+      ],
+      [
+        4,
+        4,
+        5,
+        4,
+        3
+      ]
+    ]
   }
 }

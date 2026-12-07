@@ -87,3 +87,14 @@ for (const f of ['beethoven-op18-1-ii-violin1', 'mozart-k80-i-cello', 'haydn-op7
     await expect(page.getByTestId('sysflag')).toHaveCount(0);
   });
 }
+
+// Grand staff: one box per measure spanning both staves. The only flags are the systems
+// where a key change with no notes was folded out (2 in the Joplin, 1 in the Schumann).
+for (const [f, folded] of [['joplin-maple-leaf-rag-piano', 2], ['schumann-clara-polonaise-op1-1-piano', 1]] as const) {
+  test(`${f}: browser detection equals the expected count`, async ({ page }) => {
+    await upload(page, `${f}.pdf`);
+    const exp = expected[f].pages.reduce((a: number, p: { boxes: number }) => a + p.boxes, 0);
+    await expect(page.getByTestId('mbox')).toHaveCount(exp);
+    await expect(page.getByTestId('sysflag')).toHaveCount(folded);
+  });
+}
