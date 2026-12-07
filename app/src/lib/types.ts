@@ -35,7 +35,6 @@ export interface Score {
   detection: {
     status: 'none' | 'running' | 'done' | 'error';
     visionProvider?: 'claude' | 'mock';
-    modelPages?: number | null; // pages where the trained measure model was used; null = model not installed
     reviewed?: boolean; // user confirmed in the Measures mode
     error?: string;
   };
