@@ -7,8 +7,13 @@ engraved with Verovio to SVG, then printed to PDF with Chromium (Playwright).
 A fourth fixture is a "phone scan" degradation of the first (skew, blur, noise,
 JPEG) to exercise the flagging path.
 
-Usage: python3 fixtures/scores/generate.py   (from /app; needs music21, verovio,
+Usage: python3 fixtures/scores/generate.py [key ...]   (from /app; needs music21, verovio,
 pymupdf, pillow, numpy and Node + playwright for the SVG->PDF step)
+With keys, only those fixtures are regenerated (the others keep their PDFs).
+
+For every fixture, generated.json also records measures per system as Verovio laid
+them out (counted from the SVG's system/measure groups): the answer key for pages
+nobody counted by hand.
 """
 import json, os, subprocess, sys, tempfile
 import music21 as m21
@@ -24,6 +29,11 @@ PIECES = [
     ("haydn-op74-1-iii-viola", "haydn/opus74no1/movement3.mxl", 2,
      "Haydn - String Quartet Op. 74 No. 1, III. Menuetto - Viola"),
     (ETUDE_KEY, None, 0, ""),
+    # piano (grand staff: two staves per system, barlines run through both)
+    ("joplin-maple-leaf-rag-piano", "joplin/maple_leaf_rag.mxl", 0,
+     "Joplin - Maple Leaf Rag - Piano"),
+    ("schumann-clara-polonaise-op1-1-piano", "schumann_clara/polonaise_op1n1.mxl", 0,
+     "Clara Schumann - Polonaise Op. 1 No. 1 - Piano"),
 ]
 
 ETUDE_KEY = "etude-pickup-multirest-violin"
@@ -103,9 +113,15 @@ def render(xml):
     pages = tk.getPageCount()
     return [tk.renderToSVG(p + 1) for p in range(pages)]
 
+def measures_per_system(svg):
+    return [seg.count('class="measure') for seg in svg.split('class="system"')[1:]]
+
 def main():
-    meta = {}
+    only = set(sys.argv[1:])
+    gen = os.path.join(HERE, "generated.json")
+    meta = json.load(open(gen)) if only and os.path.exists(gen) else {}
     for key, path, idx, title in PIECES:
+        if only and key not in only: continue
         svgs, n = engrave(key, path, idx, title)
         d = tempfile.mkdtemp()
         files = []
@@ -114,9 +130,10 @@ def main():
         out = os.path.join(HERE, key + ".pdf")
         subprocess.check_call(["node", os.path.join(HERE, "svg2pdf.mjs"), out] + files)
         meta[key] = {"title": title, "source": f"music21 corpus: {path} (part {idx})",
-                     "pages": len(svgs), "musicxml_measures": n}
+                     "pages": len(svgs), "musicxml_measures": n,
+                     "measures_per_system": [measures_per_system(v) for v in svgs]}
         print(key, len(svgs), "pages", n, "measures in encoding")
-    json.dump(meta, open(os.path.join(HERE, "generated.json"), "w"), indent=2)
+    json.dump(meta, open(gen, "w"), indent=2)
 
 if __name__ == "__main__":
     main()

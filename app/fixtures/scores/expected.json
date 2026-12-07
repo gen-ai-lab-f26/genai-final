@@ -257,5 +257,70 @@
     ]
    }
   ]
+ },
+ "joplin-maple-leaf-rag-piano": {
+  "_source": "Verovio layout (measures_per_system in generated.json), checked by eye on page 1. Grand staff: one system = treble + bass staff.",
+  "pages": [
+   {
+    "boxes": 28,
+    "systems": 5,
+    "boxesPerSystem": [
+     5,
+     5,
+     6,
+     6,
+     6
+    ]
+   },
+   {
+    "boxes": 30,
+    "systems": 5,
+    "boxesPerSystem": [
+     7,
+     6,
+     6,
+     5,
+     6
+    ]
+   },
+   {
+    "boxes": 27,
+    "systems": 5,
+    "boxesPerSystem": [
+     6,
+     5,
+     6,
+     6,
+     4
+    ]
+   }
+  ]
+ },
+ "schumann-clara-polonaise-op1-1-piano": {
+  "_source": "Verovio layout (measures_per_system in generated.json), checked by eye on page 1. Grand staff: one system = treble + bass staff.",
+  "pages": [
+   {
+    "boxes": 20,
+    "systems": 5,
+    "boxesPerSystem": [
+     4,
+     3,
+     4,
+     5,
+     4
+    ]
+   },
+   {
+    "boxes": 20,
+    "systems": 5,
+    "boxesPerSystem": [
+     4,
+     4,
+     5,
+     4,
+     3
+    ]
+   }
+  ]
  }
 }

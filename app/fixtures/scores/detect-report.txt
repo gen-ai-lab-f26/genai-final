@@ -6,7 +6,7 @@ mozart-k80-i-cello                      1     67/67         12/12             0 
 haydn-op74-1-iii-viola                  1     96/96         11/11             0     8,9,10,8,10,10,8,8,8,9,8  (exp 8,9,10,8,10,10,8,8,8,9,8)
 haydn-op74-1-iii-viola                  2     17/17          3/3              0     8,7,2  (exp 8,7,2)
 etude-pickup-multirest-violin           1     42/42          7/7              0     6,7,6,6,6,6,5  (exp 6,7,6,6,6,6,5)
-beethoven-violin1-p1-phone-scan         1     38/40         10/10            10     4,4,3,4,4,4,4,2,5,4  (exp 4,4,4,4,4,4,4,3,5,4)
+beethoven-violin1-p1-phone-scan         1     39/40         10/10            10     4,4,3,4,4,4,4,3,5,4  (exp 4,4,4,4,4,4,4,3,5,4)
       flags: skewed scan
       flags: skewed scan
       flags: skewed scan
@@ -17,5 +17,13 @@ beethoven-violin1-p1-phone-scan         1     38/40         10/10            10 
       flags: skewed scan
       flags: skewed scan
       flags: skewed scan
+joplin-maple-leaf-rag-piano             1     28/28          5/5              0     5,5,6,6,6  (exp 5,5,6,6,6)
+joplin-maple-leaf-rag-piano             2     30/30          5/5              1     7,6,6,5,6  (exp 7,6,6,5,6)
+      flags: narrow box with no notes not counted (key/clef change?) — check
+joplin-maple-leaf-rag-piano             3     27/27          5/5              1     6,5,6,6,4  (exp 6,5,6,6,4)
+      flags: narrow box with no notes not counted (key/clef change?) — check
+schumann-clara-polonaise-op1-1-piano    1     20/20          5/5              1     4,3,4,5,4  (exp 4,3,4,5,4)
+      flags: narrow box with no notes not counted (key/clef change?) — check
+schumann-clara-polonaise-op1-1-piano    2     20/20          5/5              0     4,4,5,4,3  (exp 4,4,5,4,3)
 
-pages with exact box count: 7/8; systems with exact box count: 71/73
+pages with exact box count: 12/13; systems with exact box count: 97/98

@@ -3,8 +3,10 @@
  * from horizontal line projections and barlines from vertical runs that span
  * the staff. Runs the same in the browser (canvas ImageData) and in Node tests.
  *
- * Scope: single-staff systems (an instrumental part). Grand staves / scores are
- * out of scope for v1 (see PR notes).
+ * A system is one staff (an instrumental part) or several staves joined by a line at
+ * their left edge (a piano grand staff, a short score). In a joined system a barline
+ * must run unbroken from the top line of the top staff to the bottom line of the
+ * bottom staff, which nothing else on the page does.
  */
 
 export interface Gray {
@@ -114,7 +116,7 @@ export function findLines(bin: Uint8Array, w: number, h: number): Line[] {
   const minRun = Math.max(60, Math.floor(w * 0.08));
   const maxGap = Math.max(3, Math.round(w / 120));
   const minSeg = Math.max(20, Math.round(w / 40));
-  const rows: { y: number; x0: number; x1: number }[] = [];
+  const rows: { y: number; x0: number; x1: number; total: number }[] = [];
   for (let y = 0; y < h; y++) {
     let total = 0, rx0 = w, rx1 = -1, start = -1, last = -1;
     const close = () => {
@@ -129,29 +131,70 @@ export function findLines(bin: Uint8Array, w: number, h: number): Line[] {
       }
     }
     close();
-    if (total >= minRun) rows.push({ y, x0: rx0, x1: rx1 });
+    if (total >= minRun) rows.push({ y, x0: rx0, x1: rx1, total });
   }
-  const lines: Line[] = [];
+  // adjacent qualifying rows form one band
+  const bands: (typeof rows)[] = [];
   for (const r of rows) {
-    const L = lines[lines.length - 1];
-    if (L && r.y - (L.y + L.thick - 1) <= 1 && Math.abs(r.x0 - L.x0) < w * 0.05) {
-      L.thick++; L.x0 = Math.min(L.x0, r.x0); L.x1 = Math.max(L.x1, r.x1);
-    } else lines.push({ y: r.y, thick: 1, x0: r.x0, x1: r.x1 });
+    const B = bands[bands.length - 1];
+    const L = B?.[B.length - 1];
+    if (L && r.y - L.y <= 1 && Math.abs(r.x0 - Math.min(...B.map((b) => b.x0))) < w * 0.05) B.push(r);
+    else bands.push([r]);
   }
-  return lines.map((l) => ({ ...l, y: l.y + (l.thick - 1) / 2 }));
+  // In dense writing (piano chords, beams) the rows between and beside staff lines carry
+  // enough ink to qualify too, so one band can hold several staff lines plus the ink around
+  // them. Averaging it into one line loses lines and shifts the rest off the staff spacing.
+  // Lines are the rows that stand out in the band: each run of rows at >= 60% of its
+  // strongest row is one line. (A band with no staff line, e.g. a thick beam, stays one line.)
+  const lines: Line[] = [];
+  for (const B of bands) {
+    const top = Math.max(...B.map((r) => r.total));
+    let core: typeof rows = [];
+    const emit = () => {
+      if (!core.length) return;
+      lines.push({
+        y: (core[0].y + core[core.length - 1].y) / 2,
+        thick: core[core.length - 1].y - core[0].y + 1,
+        x0: Math.min(...core.map((r) => r.x0)), x1: Math.max(...core.map((r) => r.x1)),
+      });
+      core = [];
+    };
+    for (const r of B) {
+      if (r.total >= top * 0.6) core.push(r);
+      else emit();
+    }
+    emit();
+  }
+  return lines;
 }
 
 interface Staff { lines: Line[]; top: number; bottom: number; space: number; x0: number; x1: number }
 
 export function groupStaves(lines: Line[]): Staff[] {
   const len = (l: Line) => l.x1 - l.x0;
+  // The page's staff-line spacing: the most common gap between consecutive long lines.
+  // Without it, every third line of a crowded grand staff (lines, beams, ledger lines)
+  // can pass for a staff with triple spacing and crowd out the real one.
+  const maxLen = Math.max(0, ...lines.map(len));
+  const long = lines.filter((l) => len(l) >= maxLen * 0.5);
+  const gaps = new Map<number, number>();
+  for (let i = 1; i < long.length; i++) {
+    const d = Math.round(long[i].y - long[i - 1].y);
+    if (d >= 4 && d <= 60) gaps.set(d, (gaps.get(d) ?? 0) + 1);
+  }
+  let modeGap = 0, modeN = 0;
+  for (const [d, n] of gaps) {
+    const votes = n + (gaps.get(d - 1) ?? 0) + (gaps.get(d + 1) ?? 0); // half-pixel lines land on either side
+    if (votes > modeN) { modeN = votes; modeGap = d; }
+  }
+  const spacingOk = (sp: number) => modeN < 4 || Math.abs(sp - modeGap) <= Math.max(1.5, modeGap * 0.25);
   // the best 5-line staff whose top line is lines[i], or null
   const tryAt = (i: number, used: Set<number>) => {
     let best: { pick: number[]; score: number; x0: number; x1: number } | null = null;
     for (let j = i + 1; j < Math.min(lines.length, i + 6); j++) {
       if (used.has(j)) continue;
       const sp = lines[j].y - lines[i].y;
-      if (sp < 4 || sp > 60) continue;
+      if (sp < 4 || sp > 60 || !spacingOk(sp)) continue;
       const pick = [i, j];
       let ok = true;
       for (let k = 2; k < 5 && ok; k++) {
@@ -190,12 +233,64 @@ export function groupStaves(lines: Line[]): Staff[] {
 
 interface Barline { x0: number; x1: number; coverage: number }
 
-function findBarlines(bin: Uint8Array, w: number, h: number, st: Staff): Barline[] {
-  const top = Math.round(st.top), bot = Math.round(st.bottom), sp = st.space;
+/** Is there a solid k x k square of ink in the region? Filled noteheads and rests have one;
+ *  the thin strokes of flats, sharps, naturals and staff/ledger lines do not. */
+export function hasSolidInk(bin: Uint8Array, w: number, h: number, x0: number, x1: number, y0: number, y1: number, k: number): boolean {
+  x0 = Math.max(0, Math.round(x0)); x1 = Math.min(w - 1, Math.round(x1));
+  y0 = Math.max(0, Math.round(y0)); y1 = Math.min(h - 1, Math.round(y1));
+  const W = x1 - x0 + 2, H = y1 - y0 + 2;
+  if (W - 1 < k || H - 1 < k) return false;
+  const I = new Int32Array(W * H);
+  for (let y = 1; y < H; y++) for (let x = 1; x < W; x++) {
+    I[y * W + x] = bin[(y0 + y - 1) * w + x0 + x - 1] + I[(y - 1) * W + x] + I[y * W + x - 1] - I[(y - 1) * W + x - 1];
+  }
+  for (let y = k; y < H; y++) for (let x = k; x < W; x++) {
+    if (I[y * W + x] - I[(y - k) * W + x] - I[y * W + x - k] + I[(y - k) * W + x - k] === k * k) return true;
+  }
+  return false;
+}
+
+/** Group staves into systems: adjacent staves with the same extent whose left edges are
+ *  joined by an unbroken vertical line (the system's start line). Single parts are not
+ *  joined, so each of their staves stays a system of its own. */
+export function groupSystems(bin: Uint8Array, w: number, staves: Staff[]): Staff[][] {
+  const joined = (a: Staff, b: Staff) => {
+    const sp = (a.space + b.space) / 2;
+    if (Math.abs(a.x0 - b.x0) > sp * 1.5 || Math.abs(a.x1 - b.x1) > sp * 1.5) return false;
+    const y0 = Math.round(a.bottom), y1 = Math.round(b.top);
+    const left = Math.min(a.x0, b.x0);
+    // a thin line rasterised at ~150 dpi can drop out for a few pixels (seen in Verovio
+    // output through pdftoppm), so look at three columns together and allow a short gap;
+    // between the staves of a single part the left margin is blank paper
+    const maxGap = Math.max(2, sp * 0.75);
+    for (let x = Math.max(1, Math.round(left - sp)); x <= Math.min(w - 2, Math.round(left + sp)); x++) {
+      let gap = 0, ok = true;
+      for (let y = y0; y <= y1 && ok; y++) {
+        const i = y * w + x;
+        if (bin[i] || bin[i - 1] || bin[i + 1]) gap = 0; else if (++gap > maxGap) ok = false;
+      }
+      if (ok) return true;
+    }
+    return false;
+  };
+  const systems: Staff[][] = [];
+  for (const st of staves) {
+    const cur = systems[systems.length - 1];
+    if (cur && joined(cur[cur.length - 1], st)) cur.push(st); else systems.push([st]);
+  }
+  return systems;
+}
+
+function findBarlines(bin: Uint8Array, w: number, h: number, sys: Staff[]): Barline[] {
+  const first = sys[0], last = sys[sys.length - 1];
+  const st = { top: first.top, bottom: last.bottom, x0: Math.min(...sys.map((s) => s.x0)), x1: Math.max(...sys.map((s) => s.x1)) };
+  const top = Math.round(st.top), bot = Math.round(st.bottom);
+  const sp = sys.map((s) => s.space).sort((a, b) => a - b)[Math.floor(sys.length / 2)];
   const lineRows = new Set<number>();
-  for (const l of st.lines) for (let d = -Math.ceil(l.thick / 2) - 1; d <= Math.ceil(l.thick / 2) + 1; d++) lineRows.add(Math.round(l.y) + d);
-  // coverage = longest unbroken vertical run inside the staff, as a fraction of its height
-  // (time-signature digits or stacked noteheads have gaps; a barline does not)
+  for (const s of sys) for (const l of s.lines) for (let d = -Math.ceil(l.thick / 2) - 1; d <= Math.ceil(l.thick / 2) + 1; d++) lineRows.add(Math.round(l.y) + d);
+  // coverage = longest unbroken vertical run from the system's top line to its bottom line,
+  // as a fraction of that height (time-signature digits or stacked noteheads have gaps, and
+  // in a joined system only barlines bridge the space between staves; a barline has no gaps)
   const cov = new Float32Array(w);
   for (let x = Math.max(0, st.x0 - 2); x <= Math.min(w - 1, st.x1 + 2); x++) {
     let run = 0, best = 0, gap = 0;
@@ -235,10 +330,14 @@ function findBarlines(bin: Uint8Array, w: number, h: number, st: Staff): Barline
       }
       return n;
     };
-    const topLine = st.lines[0], botLine = st.lines[4];
+    const topLine = first.lines[0], botLine = last.lines[4];
     const upRun = runOut(Math.round(topLine.y - topLine.thick / 2) - 1, -1);
     const downRun = runOut(Math.round(botLine.y + botLine.thick / 2) + 1, 1);
-    if (upRun > sp * 0.45 || downRun > sp * 0.45) return why('run '+upRun+' '+downRun);
+    // In a joined system the line already bridges the space between staves, which no stem
+    // does, so ink touching its ends (a fermata or tie over a barline) is not a reason to
+    // reject it. On a single staff it is: that is how stems are told from barlines.
+    const joinedSys = sys.length > 1;
+    if (!joinedSys && (upRun > sp * 0.45 || downRun > sp * 0.45)) return why('run '+upRun+' '+downRun);
     // no notehead attached at either end (a stem that happens to span the staff): flood-fill
     // from the line's end pixels, ignoring staff-line rows, and measure what is attached.
     const attached = (ya: number, yb: number) => {
@@ -265,7 +364,7 @@ function findBarlines(bin: Uint8Array, w: number, h: number, st: Staff): Barline
       return maxY - minY + 1 >= sp * 0.6 ? n : 0;
     };
     const blob = sp * sp * 0.35;
-    if (attached(st.top - sp * 0.7, st.top + sp * 0.7) > blob || attached(st.bottom - sp * 0.7, st.bottom + sp * 0.7) > blob) return why('attached '+attached(st.top - sp * 0.7, st.top + sp * 0.7)+' '+attached(st.bottom - sp * 0.7, st.bottom + sp * 0.7));
+    if (!joinedSys && attached(st.top - sp * 0.7, st.top + sp * 0.7) > blob || attached(st.bottom - sp * 0.7, st.bottom + sp * 0.7) > blob) return why('attached '+attached(st.top - sp * 0.7, st.top + sp * 0.7)+' '+attached(st.bottom - sp * 0.7, st.bottom + sp * 0.7));
     // a barline is thin on every row; time-signature digits and clefs are fat on many rows
     const cx = Math.round((c.x0 + c.x1) / 2);
     let fat = 0, rowsN = 0;
@@ -317,44 +416,63 @@ export function detectPage(g: Gray): DetectedPage {
     return { x: bx0 / w, y: by0 / h, w: (bx1 - bx0) / w, h: (by1 - by0) / h };
   };
 
-  const systems: DetectedSystem[] = staves.map((st) => {
+  const systems: DetectedSystem[] = groupSystems(bin, w, staves).map((sys) => {
     const flags: string[] = [];
-    const sp = st.space;
-    const bars = findBarlines(bin, w, h, st);
+    const st = { top: sys[0].top, bottom: sys[sys.length - 1].bottom, x0: Math.min(...sys.map((s) => s.x0)), x1: Math.max(...sys.map((s) => s.x1)) };
+    const sp = sys.map((s) => s.space).sort((a, b) => a - b)[Math.floor(sys.length / 2)];
+    const bars = findBarlines(bin, w, h, sys);
     // merge double / final / repeat barlines into one boundary
-    const groups: Barline[] = [];
+    const groups: (Barline & { n: number })[] = [];
     for (const b of bars) {
       const g0 = groups[groups.length - 1];
-      if (g0 && b.x0 - g0.x1 <= sp * 0.9) { g0.x1 = b.x1; g0.coverage = Math.min(g0.coverage, b.coverage); }
-      else groups.push({ ...b });
+      if (g0 && b.x0 - g0.x1 <= sp * 0.9) { g0.x1 = b.x1; g0.coverage = Math.min(g0.coverage, b.coverage); g0.n++; }
+      else groups.push({ ...b, n: 1 });
     }
-    const bounds: number[] = [st.x0];
+    // a boundary: its x, the barline group's extent, and whether it is a double/repeat bar
+    type Bound = { x: number; g0: number; g1: number; double: boolean };
+    const edge = (x: number): Bound => ({ x, g0: x, g1: x, double: false });
+    const bounds: Bound[] = [edge(st.x0)];
     for (const g0 of groups) {
       const mid = (g0.x0 + g0.x1) / 2;
       // system-start line, and the thin stroke of a C clef (alto/tenor) right after it
       if (mid - st.x0 < sp * 5.5) continue;
       if (st.x1 - mid < sp * 1.0) continue; // final line at the right edge
-      bounds.push(mid);
+      bounds.push({ x: mid, g0: g0.x0, g1: g0.x1, double: g0.n > 1 });
       if (g0.coverage < 0.97) flags.push("faint barline");
     }
-    bounds.push(st.x1);
-    let segs: [number, number][] = [];
-    for (let i = 0; i + 1 < bounds.length; i++) if (bounds[i + 1] - bounds[i] >= sp) segs.push([bounds[i], bounds[i + 1]]);
+    bounds.push(edge(st.x1));
+    let segs: [Bound, Bound][] = [];
+    for (let i = 0; i + 1 < bounds.length; i++) if (bounds[i + 1].x - bounds[i].x >= sp) segs.push([bounds[i], bounds[i + 1]]);
     // a start-repeat right after clef + key signature makes a sliver "measure": fold it in
-    if (segs.length > 1 && segs[0][1] - segs[0][0] < sp * 4.5) {
+    if (segs.length > 1 && segs[0][1].x - segs[0][0].x < sp * 4.5) {
       segs = [[segs[0][0], segs[1][1]], ...segs.slice(2)];
       flags.push("very short first measure merged (start repeat?)");
     }
-    const widths = segs.map((s) => s[1] - s[0]).sort((x, y) => x - y);
+    // A key or clef change printed between a barline and a double/repeat bar, or a courtesy
+    // key/clef after the last barline of a line, is not a measure. It is narrow and holds no
+    // filled note or rest (no solid ink). Fold it into the next measure, or drop it at the
+    // line end. Hollow notes (half, whole) have no solid ink either, so a narrow bar of only
+    // those would be folded too: the system is flagged so the fold is always checked.
+    const solidK = Math.max(3, Math.round(sp * 0.45));
+    for (let i = segs.length - 1; i >= 1; i--) {
+      const [a, b] = segs[i];
+      const last = i === segs.length - 1;
+      if (b.x - a.x >= sp * 7.5 || !(last || b.double)) continue;
+      if (hasSolidInk(bin, w, h, a.g1 + 2, b.g0 - 2, st.top - sp * 3, st.bottom + sp * 3, solidK)) continue;
+      if (last) segs.splice(i, 1);
+      else { segs[i + 1] = [a, segs[i + 1][1]]; segs.splice(i, 1); }
+      flags.push("narrow box with no notes not counted (key/clef change?) — check");
+    }
+    const widths = segs.map(([a, b]) => b.x - a.x).sort((x, y) => x - y);
     const med = widths[Math.floor(widths.length / 2)] || 1;
-    if (segs.some((s) => s[1] - s[0] < sp * 3)) flags.push("unusually narrow measure");
-    if (segs.length > 1 && segs.some((s) => s[1] - s[0] > med * 3.2)) flags.push("unusually wide measure (missed barline or multi-measure rest?)");
+    if (segs.some(([a, b]) => b.x - a.x < sp * 3)) flags.push("unusually narrow measure");
+    if (segs.length > 1 && segs.some(([a, b]) => b.x - a.x > med * 3.2)) flags.push("unusually wide measure (missed barline or multi-measure rest?)");
     if (segs.length === 0) flags.push("no measures found");
     if (Math.abs(skew) >= 0.4) flags.push("skewed scan");
     return {
       bbox: toBox(st.x0, st.top, st.x1, st.bottom),
       staffSpace: sp / h,
-      measures: segs.map(([a0, a1]) => ({ bbox: toBox(a0, st.top, a1, st.bottom) })),
+      measures: segs.map(([a, b]) => ({ bbox: toBox(a.x, st.top, b.x, st.bottom) })),
       flags: Array.from(new Set(flags)),
     };
   });

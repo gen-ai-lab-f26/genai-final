@@ -27,6 +27,12 @@ Both keys are read on the server only. Without a key, that part runs on a clearl
 
 ## Checks
 
+The tests need two things `npm install` doesn't provide:
+
+- **Poppler** (`pdftoppm`), which the detection tests and `detect:report` use to rasterize the fixture PDFs.
+  macOS: `brew install poppler`. Debian/Ubuntu: `sudo apt install poppler-utils`.
+- **Playwright's Chromium**, for the e2e suite: `npx playwright install chromium`.
+
 ```bash
 npm test                 # unit: detection vs hand counts, numbering/edit tools, extraction
 ```
