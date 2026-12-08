@@ -139,7 +139,7 @@ input.num-in { width: 70px; font: inherit; color: inherit; background: rgba(255,
 
 /* recording bar */
 .recbar { display: flex; align-items: center; gap: 12px; padding: 8px 28px; background: var(--rec); color: #fff; position: sticky; top: 0; z-index: 40; flex-wrap: wrap; }
-.recbar.paused { background: var(--muted); }
+.recbar.paused { background: #4a5a62; }
 .recbar .btn { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); color: #fff; }
 .recbar .btn.mark { background: #fff; color: var(--rec); border-color: #fff; font-weight: 700; }
 .recbar .time { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 56px; }
