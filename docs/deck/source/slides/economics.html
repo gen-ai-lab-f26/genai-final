@@ -1,0 +1,22 @@
+<section id="economics" class="light">
+<p class="eyebrow">UNIT ECONOMICS</p>
+<h2 class="title">About a dollar per hour of rehearsal</h2>
+<div class="econ">
+<div class="bignum rise" style="--i:0">
+<p class="n">$0.60–1.20</p>
+<p class="small">estimated cost per recorded hour, from list prices (not yet measured)</p>
+</div>
+<table class="costtable rise" style="--i:1">
+<tr><th style="width:34%">Part</th><th style="width:44%">What drives it</th><th style="width:22%; text-align:right">Per hour</th></tr>
+<tr><td>Speech-to-text (Deepgram nova-3)</td><td>Every minute streamed, talking or playing</td><td style="text-align:right">$0.37–0.54</td></tr>
+<tr><td>Extraction (Claude Sonnet 5.5)</td><td>30–90 calls an hour, about $0.0075 each</td><td style="text-align:right">$0.23–0.68</td></tr>
+<tr><td>Bar numbers (Claude vision)</td><td>Once per score, at upload</td><td style="text-align:right">a few cents</td></tr>
+</table>
+</div>
+<div class="bars">
+<div class="barrow rise" style="--i:3"><p class="barlabel">Cost per recorded hour</p><div class="track"><div class="seg-a"></div><div class="seg-b"></div></div><p class="barval">$0.60–1.20</p></div>
+<div class="barrow rise" style="--i:4"><p class="barlabel">Revenue per recorded hour</p><div class="track"><div class="seg-r"></div></div><p class="barval">about $1.15</p></div>
+</div>
+<p class="body rise" style="--i:6">At $15 a month and 3 recorded hours a week, 50 users cost $90–180 a week and bring in about $175: break-even. Caching the fixed prompt and streaming audio only while someone talks moves it into profit.</p>
+<aside>Cost per hour is an estimate from how the app calls each service at current list prices. Speech-to-text is billed for every streamed minute, including minutes of playing, so it’s the biggest line. Revenue per hour: $15 a month is about $3.46 a week, over 3 recorded hours. Two code changes cut cost: prompt caching on the fixed instructions, and voice-activity detection before sending audio.</aside>
+</section>

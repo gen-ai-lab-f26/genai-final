@@ -1,0 +1,27 @@
+<section id="limits" class="light">
+<p class="eyebrow">LIMITS</p>
+<h2 class="title">What still breaks</h2>
+<div class="grid2">
+<div class="lcard rise" style="--i:0">
+<p class="lnum">01</p>
+<h3>Unusual layouts</h3>
+<p>A piano part split into four staves was first read as four separate lines. That case is fixed; other unusual layouts still need a person to check the bars.</p>
+</div>
+<div class="lcard rise" style="--i:1">
+<p class="lnum">02</p>
+<h3>A check after every edit</h3>
+<p>Every mark waits for a tap before it reaches the score. That keeps errors off the part, and it’s also friction in the middle of playing.</p>
+</div>
+<div class="lcard rise" style="--i:2">
+<p class="lnum">03</p>
+<h3>Vague references</h3>
+<p>“This one” or “the same notes” with no bar number is often missed: 67% recall on a held-out set of sentences.</p>
+</div>
+<div class="lcard rise" style="--i:3">
+<p class="lnum">04</p>
+<h3>Not yet tested in a real room</h3>
+<p>Extraction numbers so far come from a keyword stand-in and synthetic speech, not Claude on real rehearsal audio.</p>
+</div>
+</div>
+<aside>Said before anyone else finds it. The four-stave piano bug was found by deliberately testing an edge case; barlines crossing between staves were being rejected as note stems. The approval tap is on purpose, but it costs attention mid-phrase. Single user, single device for now: no ensemble sharing yet.</aside>
+</section>
