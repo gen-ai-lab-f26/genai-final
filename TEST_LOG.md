@@ -29,8 +29,8 @@ All five were run with the code in `app/` (re-checked Dec 8; unit tests: 39 pass
 
 | Tester (role, not name) | Date | What they tried | Where they got stuck | What we changed |
 | --- | --- | --- | --- | --- |
-| Cellist, NYU Steinhardt, Class of 2028 | Dec 5 | [What they tried: the prototype or the app?] | Measures need to be numbered so a player can say a bar out loud instead of pointing or writing it in, as they usually would | Every measure is now numbered on the score, with the numbers checked in the Measures panel (v1 app, Dec 6) |
-| Cellist, Eastman School of Music, Class of 2029 | Dec 6 | [What they tried: the prototype or the app?] | (1) Edits must be approved before they go on the score. (2) Ensembles often debate a phrase before settling, so the app must tell which suggestion was the one actually agreed on | (1) Every mark goes through an Approve / Edit / Reject card first. (2) Not built yet: ensemble mode is out of scope for v1; flagging debated-but-unsettled points as open questions is in INTENT.md |
+| Cellist, NYU Steinhardt, Class of 2028 | Dec 5 | Clicked through the prototype (`prototype/index.html`), a mockup with no AI behind it | Measures need to be numbered so a player can say a bar out loud instead of pointing or writing it in, as they usually would | Every measure is now numbered on the score, with the numbers checked in the Measures panel (v1 app, Dec 6) |
+| Cellist, Eastman School of Music, Class of 2029 | Dec 6 | Used the working app (`app/`, v1) | (1) Edits must be approved before they go on the score. (2) Ensembles often debate a phrase before settling, so the app must tell which suggestion was the one actually agreed on | (1) Every mark goes through an Approve / Edit / Reject card first. (2) Not built yet: ensemble mode is out of scope for v1; flagging debated-but-unsettled points as open questions is in INTENT.md |
 
 ## 4. One real failure, and the fix
 

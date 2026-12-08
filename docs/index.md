@@ -47,8 +47,8 @@ Baseline: [not run yet: pencil plus a notes app, or a transcript pasted into a p
 
 Two cellists outside the team tried it on December 5 and 6.
 
-- **Steinhardt cellist (Class of 2028):** measures have to be numbered, so a player can say "bar 34" out loud instead of pointing or pencilling. Stand now numbers every measure on the score and lets you check the numbers.
-- **Eastman cellist (Class of 2029):** nothing should go on the score until it's approved, which is how every mark works now. They also pointed out that ensembles debate a phrase before settling it, so the app has to tell the suggestion that was agreed from the ones that were only tried out. That isn't built yet: v1 is for one player, and ensemble mode is the next step.
+- **Steinhardt cellist (Class of 2028), clicking through our prototype:** measures have to be numbered, so a player can say "bar 34" out loud instead of pointing or pencilling. Stand now numbers every measure on the score and lets you check the numbers.
+- **Eastman cellist (Class of 2029), using the working app:** nothing should go on the score until it's approved, which is how every mark works now. They also pointed out that ensembles debate a phrase before settling it, so the app has to tell the suggestion that was agreed from the ones that were only tried out. That isn't built yet: v1 is for one player, and ensemble mode is the next step.
 
 ### What broke, and what we changed
 
