@@ -1,6 +1,6 @@
 # INTENT.md — Stand
 
-**Product:** Stand · **Team:** sunjoograci (solo) · **Product Page:** https://gen-ai-lab-f26.github.io/genai-final/
+**Product:** Stand · **Team:** Katherine Graci · **Product Page:** https://gen-ai-lab-f26.github.io/genai-final/
 
 For conservatory and professional string players: say a marking out loud,
 approve it with one tap, and it's on your part at the right bar.
