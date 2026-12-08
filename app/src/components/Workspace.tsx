@@ -171,7 +171,7 @@ export function Workspace() {
         <span className="spacer" />
         {!live && (
           <button className="btn rec" data-testid="start" onClick={practice.start} disabled={score.detection.status !== 'done'}
-            title={score.detection.reviewed ? '' : 'Measures not checked yet: numbers may be off'}>● Start practice</button>
+            title={score.detection.reviewed ? '' : 'Measures not checked yet: numbers may be off'}><span className="dot" aria-hidden="true" /> Start practice</button>
         )}
         <div className="modes">
           <button className={`btn${mode === 'read' ? ' on' : ''}`} onClick={() => setMode('read')}>Score</button>
