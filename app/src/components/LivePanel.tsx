@@ -36,7 +36,7 @@ export function LivePanel({ ready, sttProvider, sttStatus, transcript, interim, 
           (document.activeElement as HTMLElement | null)?.blur(); // like speaking: hands free for the shortcuts
         }}>
           <input data-testid="mock-say" value={text} disabled={!ready} onChange={(e) => setText(e.target.value)} placeholder="Type what you'd say out loud…"
-            style={{ flex: 1, font: 'inherit', color: 'inherit', background: 'var(--bg)', border: '1px dashed var(--warn)', borderRadius: 6, padding: '5px 8px' }}
+            style={{ flex: 1, font: 'inherit', color: 'inherit', background: 'rgba(255,255,255,.3)', border: '1px dashed var(--warn)', borderRadius: 2, padding: '5px 8px' }}
             onKeyDown={(e) => e.stopPropagation()} />
           <button className="btn small" type="submit">Say</button>
         </form>

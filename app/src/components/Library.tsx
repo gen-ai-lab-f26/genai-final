@@ -41,39 +41,54 @@ export function Library() {
     }
   }
 
+  const drop = (
+    <label
+      className={`drop${over ? ' over' : ''}`}
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) upload(f); }}
+    >
+      <div className="drop-title">{busy ?? 'Upload a score'}</div>
+      <div className="hint">Drop a PDF here or choose one. It stays on this device.</div>
+      <input type="file" accept="application/pdf" data-testid="upload" disabled={!!busy}
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); }} />
+      {error && <div className="badge warn" style={{ marginTop: 10 }}>{error}</div>}
+    </label>
+  );
+
   return (
     <>
-      <Header><span className="piece">Your scores</span></Header>
-      <main className="library">
-        <label
-          className={`drop${over ? ' over' : ''}`}
-          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-          onDragLeave={() => setOver(false)}
-          onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) upload(f); }}
-        >
-          <div style={{ fontWeight: 600, marginBottom: 6 }}>{busy ?? 'Upload a score (PDF)'}</div>
-          <div className="hint">Drop a PDF here or choose one. It stays on this device.</div>
-          <input type="file" accept="application/pdf" data-testid="upload" style={{ marginTop: 12 }} disabled={!!busy}
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); }} />
-          {error && <div className="badge warn" style={{ marginTop: 10 }}>{error}</div>}
-        </label>
-        <section className="card">
-          {scores === null ? <div className="empty">Loading…</div> : scores.length === 0 ? <div className="empty">No scores yet.</div> : (
-            <ul className="scorelist" data-testid="scorelist">
-              {scores.map((s) => (
-                <li key={s.id}>
-                  <Link className="title" href={`/score/${s.id}`}>{s.title}</Link>
-                  <span className="hint">{s.pageCount} page{s.pageCount === 1 ? '' : 's'} · {s.measures.length ? `${new Set(s.measures.map((m) => m.number)).size} measures` : 'measures not detected yet'}</span>
-                  <span className="spacer" />
-                  <button className="btn small" onClick={async () => {
-                    if (!confirm(`Delete “${s.title}” with all its sessions and marks?`)) return;
-                    await deleteScore(s.id); setScores(await listScores());
-                  }}>Delete</button>
-                </li>
-              ))}
-            </ul>
-          )}
+      <Header bare />
+      <main className="cover">
+        <h1 className="cover-name">Stand</h1>
+        <section className="cover-row" aria-label="Your scores">
+          <div className="cover-label">Library<small>Your scores, with their sessions and marks</small></div>
+          <div className="cover-body">
+            {scores === null ? <div className="empty">Loading…</div> : scores.length === 0 ? <div className="empty">No scores yet. Upload a part below to start practising.</div> : (
+              <ul className="scorelist" data-testid="scorelist">
+                {scores.map((s) => (
+                  <li key={s.id}>
+                    <Link className="title" href={`/score/${s.id}`}>{s.title}</Link>
+                    <span className="hint">{s.pageCount} page{s.pageCount === 1 ? '' : 's'}, {s.measures.length ? `${new Set(s.measures.map((m) => m.number)).size} measures` : 'measures not detected yet'}</span>
+                    <button className="btn small" onClick={async () => {
+                      if (!confirm(`Delete “${s.title}” with all its sessions and marks?`)) return;
+                      await deleteScore(s.id); setScores(await listScores());
+                    }}>Delete</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
+        <section className="cover-row" aria-label="Add a score">
+          <div className="cover-label">Add<small>A PDF of your part or the full score</small></div>
+          <div className="cover-body">{drop}</div>
+        </section>
+        <footer className="cover-foot">
+          <span className="glyph" aria-hidden="true">{'\uE050'}</span>
+          <span className="imprint">Practice workspace</span>
+          <span className="hint">Score, recording and spoken marks, kept on this device</span>
+        </footer>
       </main>
     </>
   );
