@@ -9,7 +9,7 @@ For conservatory string players: say a marking out loud while you practice, appr
 
 ## Who it's for
 
-**The person:** [Real name], a [year] [instrument] student at [conservatory] who plays in a student string quartet and has weekly private lessons.
+**The person:** conservatory cellists we tested with: one at the Eastman School of Music (Class of 2029) and one at NYU Steinhardt (Class of 2028).
 
 **Today:** Scores live in forScore or on paper, the metronome and tuner in another app, practice notes in a notebook or the Notes app. A teacher gives 15–30 specific instructions in a lesson, and the student remembers maybe a third. Marking the part by hand means stopping to find the pencil and the bar.
 
@@ -45,7 +45,10 @@ Baseline: [not run yet: pencil plus a notes app, or a transcript pasted into a p
 
 ### Outside testers
 
-[What two or three people outside your team did when you handed it over without coaching, and where they got stuck. Not run yet.]
+Two cellists outside the team tried it on December 5 and 6.
+
+- **Steinhardt cellist (Class of 2028):** measures have to be numbered, so a player can say "bar 34" out loud instead of pointing or pencilling. Stand now numbers every measure on the score and lets you check the numbers.
+- **Eastman cellist (Class of 2029):** nothing should go on the score until it's approved, which is how every mark works now. They also pointed out that ensembles debate a phrase before settling it, so the app has to tell the suggestion that was agreed from the ones that were only tried out. That isn't built yet: v1 is for one player, and ensemble mode is the next step.
 
 ### What broke, and what we changed
 
@@ -71,7 +74,7 @@ Wrote INTENT.md: one workspace per piece for conservatory string players, with l
 
 ### Build studio · December 1
 
-Built a clickable prototype of the whole workspace (score, metronome/tuner, notes, AI context, "Ask"), simulated with no AI behind it. [What your outside testers found.]
+Built a clickable prototype of the whole workspace (score, metronome/tuner, notes, AI context, "Ask"), simulated with no AI behind it. Testers (Dec 5–6) asked for numbered measures, so you can say a bar out loud, and for approval before anything goes on the score. Both are in v1. A third point, telling a settled ensemble decision from a debate, is still open.
 
 ### Final demo · December 8
 
@@ -79,6 +82,6 @@ Shipped a working v1 of the core loop as a Next.js app: PDF upload with measure 
 
 ## Who did what
 
-[Name: what they owned. One line each.]
+sunjoograci: everything (solo project): product idea, INTENT, prototype, app, testing.
 
 Models and tools used: Claude Code (for building); in the app, Claude (annotation extraction and reading printed measure numbers), Deepgram nova-3 (speech-to-text), MeasureDetector (trained measure detection, MIT); Next.js, pdf.js, IndexedDB, Bravura music font, Playwright and Vitest.

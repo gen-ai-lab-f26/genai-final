@@ -1,11 +1,12 @@
 # INTENT.md — Stand
 
-**Product:** Stand · **Team:** [Names] · **Product Page:** https://gen-ai-lab-f26.github.io/genai-final/
+**Product:** Stand · **Team:** sunjoograci (solo) · **Product Page:** https://gen-ai-lab-f26.github.io/genai-final/
 
 ## Who this is for
-[Real name], a [year] [instrument] student at [conservatory] who plays in a
-student string quartet and has weekly private lessons. Juries are in [month].
-(Replace with someone you can actually talk to this week.)
+Paul Adal, a cellist at the Eastman School of Music (Class of 2029) who
+plays chamber music and has weekly private lessons. A second tester, Ruien Ma,
+is a cellist at NYU Steinhardt (Class of 2028). Both tried Stand in early
+December (see TEST_LOG.md).
 
 They are advanced enough that their musical life already depends on a stack of
 separate tools: a score app (forScore) or paper parts, a metronome/tuner app, a
@@ -119,7 +120,7 @@ One run = one hour-long lesson or rehearsal.
 
 ## First 50 users
 - **Teachers are the multiplier.** One studio teacher = 10–15 students. Get 3
-  teachers at [conservatory] to recommend it to their studios (~40 users).
+  teachers at Eastman to recommend it to their studios (~40 users).
   Teachers also benefit: their instructions actually get followed.
 - **Chamber music coaches.** One coach oversees several groups. Two or three
   quartets or trios gets ~10 more users, and ensembles are the best test of
