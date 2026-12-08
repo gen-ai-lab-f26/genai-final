@@ -6,7 +6,7 @@ For conservatory and professional string players: say a marking out loud,
 approve it with one tap, and it's on your part at the right bar.
 
 ## Who this is for
-Paul Adal, a cellist at the Eastman School of Music (Class of 2029) who plays
+Professional and classical musicians in training who spend a lot of time annotating their scores in and out of rehearsal. Paul Adal, a cellist at the Eastman School of Music (Class of 2029) who plays
 chamber music and has weekly lessons, and Ruien Ma, a cellist at NYU
 Steinhardt (Class of 2028). Both tried Stand in early December (TEST_LOG.md).
 Both already practice from parts on a screen or on paper, in lessons,
