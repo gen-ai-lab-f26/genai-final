@@ -1,0 +1,26 @@
+<section id="stack" class="dark">
+<p class="eyebrow">HOW IT WORKS</p>
+<h2 class="title">From a spoken word to a pencil mark</h2>
+<div class="flow">
+<p class="lane fade" style="left:0px; top:0px; --i:0">THE PART</p>
+<p class="lane fade" style="left:0px; top:270px; --i:2">THE REHEARSAL</p>
+<div class="node  rise" style="left:0px; top:50px; width:248px; --i:0"><h3>PDF part</h3><p>Uploaded once per piece</p></div>
+<div class="node ai rise" style="left:283px; top:50px; width:531px; --i:1"><h3>Measure finder</h3><p>Image analysis plus a trained detector; Claude vision reads printed bar numbers</p></div>
+<div class="node  rise" style="left:0px; top:320px; width:248px; --i:2"><h3>Microphone</h3><p>3-second chunks, crash-safe</p></div>
+<div class="node ai rise" style="left:283px; top:320px; width:248px; --i:3"><h3>Deepgram</h3><p>Live speech-to-text</p></div>
+<div class="node ai rise" style="left:566px; top:320px; width:248px; --i:4"><h3>Claude</h3><p>Hears an instruction, picks the bar</p></div>
+<div class="node  rise" style="left:849px; top:320px; width:248px; --i:5"><h3>Threshold</h3><p>Low-confidence ideas are dropped</p></div>
+<div class="node you rise" style="left:1132px; top:320px; width:248px; --i:6"><h3>You</h3><p>Approve, edit or reject: one tap</p></div>
+<div class="node  rise" style="left:1415px; top:320px; width:249px; --i:7"><h3>The score</h3><p>Mark at the bar, linked to the audio</p></div>
+<x-connector class="fade" style="--i:1" x1="248" y1="140" x2="283" y2="140" head="end"></x-connector>
+<x-connector class="fade" style="--i:4" x1="690" y1="230" x2="690" y2="320" head="end"></x-connector>
+<x-connector class="fade" style="--i:3" x1="248" y1="410" x2="283" y2="410" head="end"></x-connector>
+<x-connector class="fade" style="--i:4" x1="531" y1="410" x2="566" y2="410" head="end"></x-connector>
+<x-connector class="fade" style="--i:5" x1="814" y1="410" x2="849" y2="410" head="end"></x-connector>
+<x-connector class="fade" style="--i:6" x1="1097" y1="410" x2="1132" y2="410" head="end"></x-connector>
+<x-connector class="fade" style="--i:7" x1="1380" y1="410" x2="1415" y2="410" head="end"></x-connector>
+<p class="arrowlabel fade" style="left:706px; top:252px; --i:4">numbered bars</p>
+</div>
+<p class="body rise" style="--i:8">Nothing touches the score without a tap, and every mark keeps a link to the moment it was said.</p>
+<aside>Two inputs. The part: a PDF goes through measure detection, image analysis plus a trained MeasureDetector model for piano and scans, and Claude vision reads printed bar numbers and rehearsal letters. The rehearsal: the mic records in 3-second chunks to the browser, Deepgram nova-3 transcribes live, and Claude reads the last 30 seconds plus the score’s layout and proposes a mark only if it heard an instruction. Low-confidence proposals are dropped; the rest wait for one tap. Built in Next.js with IndexedDB storage and the Bravura music font.</aside>
+</section>
