@@ -220,7 +220,7 @@ export function Workspace() {
               ))}
             </section>
           )}
-          {practice.error && <section className="card" style={{ borderColor: 'var(--rec)' }}><p className="hint" style={{ color: 'var(--rec)', margin: 0 }}>{practice.error}</p></section>}
+          {practice.error && <section className="card" style={{ borderColor: 'var(--rec-text)' }}><p className="hint" style={{ color: 'var(--rec-text)', margin: 0 }}>{practice.error}</p></section>}
           {!editing && !live && player && sessions.find((x) => x.id === player.id) && (
             <SessionPlayer key={player.id} session={sessions.find((x) => x.id === player.id)!} seek={player.seek}
               marks={annotations.filter((a) => a.sessionId === player.id)} onClose={() => setPlayer(null)}
