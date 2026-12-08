@@ -6,8 +6,8 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 
 *The easy option your product has to beat: doing it by hand, or pasting it into a plain AI chat.*
 
-- **Baseline we used:** [Not run yet. Planned: pencil marks plus a notes app, or a lesson transcript pasted into a plain AI chat and asked "which of these are instructions, and at which bar?"]
-- **Model or tool:** [Fill in once the baseline is run]
+- **Baseline we used:** marking the part by hand with a pencil, which is what string players do today. It works, but it is slow: the player has to stop, put the instrument down, find the bar and write. In a rehearsal, especially an orchestra rehearsal, that happens with everyone at once, and some people forget to mark at all. That rehearsal setting is Stand's intended use. [The by-hand baseline has not been timed or run against the checks below.]
+- **Model or tool:** none (pencil and paper)
 
 ## 2. Checks (at least five, one meant to break it)
 
@@ -35,7 +35,7 @@ All five were run with the code in `app/` (re-checked Dec 8; unit tests: 39 pass
 ## 4. One real failure, and the fix
 
 - **What broke:** Piano (grand-staff) scores came out as one box per staff, with each hand on its own line. Real barlines were rejected as stems because they run from one staff into the next.
-- **How we found it:** Running measure detection on piano scores (Joplin, *Maple Leaf Rag*; Clara Schumann, Polonaise op. 1 no. 1). [Add who noticed it, and when.]
+- **How we found it:** We noticed it while deliberately testing an edge case: a piano score where each hand was split across two staves, four staves in all. The test scores for the fix were Joplin, *Maple Leaf Rag*, and Clara Schumann, Polonaise op. 1 no. 1.
 - **What we changed:** Staves joined by a line at their left edge are now grouped into one system, and a barline must run unbroken from the top staff to the bottom one (commit `5cf2a9c`). For LilyPond engravings and old scans, where image analysis still split the hands, we added a trained measure detector (MeasureDetector, converted to ONNX) and use it line by line where it fits better (commit `e5ebdb0`).
 - **How we checked the fix:** The two piano scores were added to the fixtures with answer keys; unit tests, `npm run detect:report` (all 5 piano pages exact) and an in-browser e2e test on a Rachmaninoff LilyPond score.
 

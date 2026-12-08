@@ -11,7 +11,7 @@ For conservatory string players: say a marking out loud while you practice, appr
 
 **The person:** conservatory cellists we tested with: one at the Eastman School of Music (Class of 2029) and one at NYU Steinhardt (Class of 2028).
 
-**Today:** Scores live in forScore or on paper, the metronome and tuner in another app, practice notes in a notebook or the Notes app. A teacher gives 15–30 specific instructions in a lesson, and the student remembers maybe a third. Marking the part by hand means stopping to find the pencil and the bar.
+**Today:** Scores live in forScore or on paper, the metronome and tuner in another app, practice notes in a notebook or the Notes app. A teacher gives 15–30 specific instructions in a lesson, and the student remembers maybe a third. Marking the part by hand means stopping, putting the instrument down and finding the pencil and the bar. In an orchestra rehearsal everyone has to do that at once, it eats rehearsal time, and some people forget to mark at all. That rehearsal is the situation Stand is built for.
 
 **With Stand:** They open the piece, press Start practice and play. When they say "bar 12, third finger on the D", a small card slides into the corner. One tap approves it, and the fingering appears on that bar of the score. The recording keeps going, and later they can jump back to the moment each mark was spoken.
 
@@ -33,7 +33,7 @@ For conservatory string players: say a marking out loud while you practice, appr
 
 ## Evidence
 
-Baseline: [not run yet: pencil plus a notes app, or a transcript pasted into a plain AI chat]. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/genai-final/blob/main/TEST_LOG.md). The extraction checks below used a keyword-rule stand-in, not Claude, and synthetic inputs.
+Baseline: marking the part by hand with a pencil. It gets the marks down, but only after stopping and putting the instrument down, and only if the player remembers. We haven't timed it against Stand yet. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/genai-final/blob/main/TEST_LOG.md). The extraction checks below used a keyword-rule stand-in, not Claude, and synthetic inputs.
 
 | Check | Baseline | Stand |
 | --- | --- | --- |
@@ -64,13 +64,13 @@ Piano scores came out with each hand as its own line, because barlines that run 
 | Annotation extraction (Claude Sonnet 5.5, $2 / $10 per million tokens) | One call each time you stop talking: about 3,000 tokens in (instructions, 30 s of transcript, the score's layout) and 150 out, about $0.0075 a call; 30–90 calls an hour | $0.23–0.68 |
 | Reading measure numbers (Claude vision) | Once per score when you upload it, not per session | a few cents per score |
 
-**At 50 users:** about **$90–180 a week** if they record only lessons and rehearsals (about 3 hours each a week, 150 hours in all), and **$300–600 a week** if they also record most of their practice (about 10 hours each a week, 500 hours in all). A $15/month plan brings in about $175 a week from 50 users, so heavy practice recording loses money. Two fixes in the code would cut the cost: cache the fixed part of the Claude prompt, and only stream audio to speech-to-text when someone is talking.
+**At 50 users:** about **$90–180 a week**, assuming each user records their lessons and rehearsals, about 3 hours a week, 150 hours in all. A $15/month plan brings in about $175 a week from 50 users, so this just about breaks even. Two fixes in the code would cut the cost: cache the fixed part of the Claude prompt, and only send audio to speech-to-text when someone is talking.
 
 ## Our call
 
-**[Ready for real users / Needs another round / Stop here]**
+**Ready for real users, with more testing needed for collaborative situations.**
 
-[Two or three sentences on why, pointing to your evidence.]
+For one player, the core loop works: measures were found exactly on all 12 printed test pages, a browser crash lost under a second of recording, and nothing reaches the score without the player's approval. Both outside testers' main requests (numbered measures, approval first) are in the app. What isn't ready is the group setting Stand is ultimately for: telling a settled decision from a debate, and sharing marks across a section or orchestra. The AI extraction has also only been tested with a keyword stand-in so far, not with Claude on real rehearsal audio.
 
 ## Build log
 
