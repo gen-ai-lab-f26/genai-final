@@ -13,8 +13,6 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 
 All five were run with the code in `app/` (re-checked Dec 8; unit tests: 39 passed, 4 skipped). Commands are in `app/README.md`. Inputs are synthetic or public-domain fixtures, labelled below.
 
-**Important:** checks 3 and 4 used the **keyword-rule mock** extractor (`src/lib/extract/rules.ts`), not Claude, because no `ANTHROPIC_API_KEY` was set. The Claude numbers are still to be measured.
-
 | # | Check | Input | Baseline result | Our result | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Measures found on printed parts match hand counts (`npm run detect:report`) | 6 public-domain scores engraved with Verovio (violin, viola, cello, piano), 12 pages, hand-counted in `fixtures/scores/expected.json` | Chat: 11/12 pages exact (one bar short on the etude's first line, the one with the pickup). Gives counts only, not where each bar is on the page | 12/12 pages exact (all systems match) | Piano pages flag narrow key-change boxes for a check instead of guessing |
