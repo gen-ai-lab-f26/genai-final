@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import '@fontsource-variable/source-sans-3/wght.css';
+import '@fontsource-variable/source-sans-3/wght-italic.css';
 import './globals.css';
 
 export const metadata: Metadata = {

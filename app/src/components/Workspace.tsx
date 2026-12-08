@@ -171,7 +171,7 @@ export function Workspace() {
         <span className="spacer" />
         {!live && (
           <button className="btn rec" data-testid="start" onClick={practice.start} disabled={score.detection.status !== 'done'}
-            title={score.detection.reviewed ? '' : 'Measures not checked yet: numbers may be off'}>● Start practice</button>
+            title={score.detection.reviewed ? '' : 'Measures not checked yet: numbers may be off'}><span className="dot" aria-hidden="true" /> Start practice</button>
         )}
         <div className="modes">
           <button className={`btn${mode === 'read' ? ' on' : ''}`} onClick={() => setMode('read')}>Score</button>
@@ -220,7 +220,7 @@ export function Workspace() {
               ))}
             </section>
           )}
-          {practice.error && <section className="card" style={{ borderColor: 'var(--rec)' }}><p className="hint" style={{ color: 'var(--rec)', margin: 0 }}>{practice.error}</p></section>}
+          {practice.error && <section className="card" style={{ borderColor: 'var(--rec-text)' }}><p className="hint" style={{ color: 'var(--rec-text)', margin: 0 }}>{practice.error}</p></section>}
           {!editing && !live && player && sessions.find((x) => x.id === player.id) && (
             <SessionPlayer key={player.id} session={sessions.find((x) => x.id === player.id)!} seek={player.seek}
               marks={annotations.filter((a) => a.sessionId === player.id)} onClose={() => setPlayer(null)}

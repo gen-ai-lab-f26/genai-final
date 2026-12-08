@@ -15,8 +15,11 @@ export async function openPdf(blob: Blob): Promise<PDFDocumentProxy> {
   return p.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
 }
 
-/** Render a page to a canvas at the given dpi (PDF user space is 72 dpi). */
-export async function renderPage(doc: PDFDocumentProxy, index: number, dpi: number, canvas = document.createElement('canvas')) {
+/**
+ * Render a page to a canvas at the given dpi (PDF user space is 72 dpi).
+ * Aborting `signal` cancels the pdf.js render task; the promise then rejects.
+ */
+export async function renderPage(doc: PDFDocumentProxy, index: number, dpi: number, canvas = document.createElement('canvas'), signal?: AbortSignal) {
   const page = await doc.getPage(index + 1);
   const vp = page.getViewport({ scale: dpi / 72 });
   canvas.width = Math.round(vp.width);
@@ -24,7 +27,11 @@ export async function renderPage(doc: PDFDocumentProxy, index: number, dpi: numb
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  await page.render({ canvas, canvasContext: ctx, viewport: vp }).promise;
+  signal?.throwIfAborted();
+  const task = page.render({ canvas, canvasContext: ctx, viewport: vp });
+  const cancel = () => task.cancel();
+  signal?.addEventListener('abort', cancel, { once: true });
+  try { await task.promise; } finally { signal?.removeEventListener('abort', cancel); }
   return canvas;
 }
 

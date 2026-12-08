@@ -45,11 +45,21 @@ function Page({ doc, index, size, children, onShown }: { doc: PDFDocumentProxy; 
 
   useEffect(() => {
     if (!near || rendered) return;
-    let cancelled = false;
+    // Each attempt draws into its own offscreen canvas and is cancelled on cleanup.
+    // Rendering straight into the shared canvas let a second attempt (strict mode,
+    // a new doc) start while the first was still drawing: pdf.js rejected it and
+    // the resized canvas came out scrambled.
+    const ac = new AbortController();
     const cssWidth = Math.min(900, ref.current!.clientWidth || 900);
     const dpi = (cssWidth * Math.min(2, window.devicePixelRatio || 1) * 72) / size.w;
-    renderPage(doc, index, dpi, canvas.current!).then(() => { if (!cancelled) setRendered(true); });
-    return () => { cancelled = true; };
+    renderPage(doc, index, dpi, undefined, ac.signal).then((off) => {
+      if (ac.signal.aborted) return;
+      const c = canvas.current!;
+      c.width = off.width; c.height = off.height;
+      c.getContext('2d')!.drawImage(off, 0, 0);
+      setRendered(true);
+    }).catch((e) => { if (!ac.signal.aborted) console.error(`Could not render page ${index + 1}`, e); });
+    return () => ac.abort();
   }, [near, rendered, doc, index, size.w]);
 
   return (
