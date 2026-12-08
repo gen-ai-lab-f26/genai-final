@@ -5,7 +5,7 @@
 
 For conservatory string players: say a marking out loud while you practice, approve it with one tap, and it's pencilled onto your score at the right bar.
 
-[See it work](#see-it-work) · [Try it: add a link to a hosted app, or delete this] · [Code](https://github.com/gen-ai-lab-f26/genai-final)
+[See it work](#see-it-work) · [Demo video](https://drive.google.com/file/d/1yvbRhRFQq3EdK0-k74YX6YwMdBCrrOGA/view) · [Slides (PDF)](https://drive.google.com/file/d/1i0dTudA_CBH8pQLS4o_bINZqxdz3Yrv7/view) · [Code](https://github.com/gen-ai-lab-f26/genai-final)
 
 ## Who it's for
 
@@ -21,7 +21,7 @@ For conservatory string players: say a marking out loud while you practice, appr
 
 *Screenshot from the working app in mock mode (no API keys): the "speech" was typed into the stand-in box, and the score is a synthetic test etude.*
 
-[Watch our 90-second demo video: add the link]
+[Watch the demo video](https://drive.google.com/file/d/1yvbRhRFQq3EdK0-k74YX6YwMdBCrrOGA/view) · [Slides (PDF)](https://drive.google.com/file/d/1i0dTudA_CBH8pQLS4o_bINZqxdz3Yrv7/view) · [Both in one folder](https://drive.google.com/drive/folders/1r7lRMzz7TFGWUPfjrDk0NdTWNmVxVlL8)
 
 ## How it works
 
@@ -84,7 +84,7 @@ Built a clickable prototype of the whole workspace (score, metronome/tuner, note
 
 ### Final demo · December 8
 
-Shipped a working v1 of the core loop as a Next.js app: PDF upload with measure detection and a correction tool, chunked recording with crash recovery, live transcription, Claude extraction with an eval, the approval card, marks drawn on the score, and session playback that jumps to each mark. Next: [run it with Claude and real practice audio, put it in front of outside testers, then ensemble sharing].
+Shipped a working v1 of the core loop as a Next.js app: PDF upload with measure detection and a correction tool, chunked recording with crash recovery, live transcription, Claude extraction with an eval, the approval card, marks drawn on the score, and session playback that jumps to each mark. Next: run it with Claude and real practice audio, put it in front of more outside testers, then build ensemble sharing.
 
 ## Who did what
 
