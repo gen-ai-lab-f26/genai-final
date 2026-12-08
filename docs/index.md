@@ -56,9 +56,15 @@ Piano scores came out with each hand as its own line, because barlines that run 
 
 ## What it costs
 
-**Per run:** about $0.30–0.55 for an hour-long lesson or practice session, estimated from published speech-to-text and Claude prices, not yet measured. Transcription is most of it.
+**Per run:** about **$0.60–1.20 per hour of recorded practice**. This is an estimate from how the app calls each service and their current list prices, not a measurement:
 
-**At 50 users:** [Your estimate for a week of real use. INTENT.md's heavy-use figure is about 6 sessions a week per user, which would be roughly 300 sessions and $90–165 a week.]
+| Part | How the app uses it | Per hour |
+| --- | --- | --- |
+| Speech-to-text (Deepgram nova-3, streaming, with music keyterms) | Billed for every minute streamed, including the minutes you're playing, not talking | $0.37–0.54 |
+| Annotation extraction (Claude Sonnet 5.5, $2 / $10 per million tokens) | One call each time you stop talking: about 3,000 tokens in (instructions, 30 s of transcript, the score's layout) and 150 out, about $0.0075 a call; 30–90 calls an hour | $0.23–0.68 |
+| Reading measure numbers (Claude vision) | Once per score when you upload it, not per session | a few cents per score |
+
+**At 50 users:** about **$90–180 a week** if they record only lessons and rehearsals (about 3 hours each a week, 150 hours in all), and **$300–600 a week** if they also record most of their practice (about 10 hours each a week, 500 hours in all). A $15/month plan brings in about $175 a week from 50 users, so heavy practice recording loses money. Two fixes in the code would cut the cost: cache the fixed part of the Claude prompt, and only stream audio to speech-to-text when someone is talking.
 
 ## Our call
 
