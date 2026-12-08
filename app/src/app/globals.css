@@ -87,6 +87,11 @@ header.top > .brand { align-self: baseline; }
 }
 
 /* workspace: score-paper background, dark print */
+body:has(.ws) header.top { --ink: #22262a; --muted: #5d6266; --rule: rgba(34,38,42,.55); border-bottom-color: rgba(34,38,42,.3); }
+body:has(.ws) header.top { background: linear-gradient(rgba(236,230,216,.8), rgba(236,230,216,.8)), var(--grain), #ece6d8; }
+body:has(.ws) header.top .btn.on, body:has(.ws) header.top .btn.primary { color: #f3f1ea; }
+body:has(.ws) header.top .btn.rec { background: #fff; border-color: rgba(34,38,42,.3); color: #22262a; }
+body:has(.ws) header.top .btn:not(.on):not(.rec):hover:not(:disabled) { background: rgba(0,0,0,.05); }
 body:has(.ws) { background: linear-gradient(rgba(236,230,216,.8), rgba(236,230,216,.8)), var(--grain), #ece6d8; }
 .ws { --ink: #22262a; --muted: #5d6266; --line: rgba(34,38,42,.18); --rule: rgba(34,38,42,.55); --rec-text: #a3261e; color: var(--ink); }
 .ws .btn.primary, .ws .btn.on { color: #f3f1ea; }
