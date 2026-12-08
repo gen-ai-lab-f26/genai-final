@@ -1,4 +1,6 @@
-# INTENT.md — [Product name]
+# INTENT.md — Stand
+
+**Product:** Stand · **Team:** [Names] · **Product Page:** https://gen-ai-lab-f26.github.io/genai-final/
 
 ## Who this is for
 [Real name], a [year] [instrument] student at [conservatory] who plays in a
@@ -29,7 +31,7 @@ people (a teacher, a coach, three quartet partners) are involved.
   dig up last week's notes, try to remember what the teacher said. That's
   attention spent on bookkeeping, not on music.
 
-## Workflow with [product]
+## Workflow with Stand
 One workspace per piece: score, metronome/tuner, notes, and context together.
 
 1. Open the piece. The score, your saved tempo targets for each section, and
@@ -127,3 +129,20 @@ One run = one hour-long lesson or rehearsal.
   call.
 - **Backup channels.** r/violinist, r/cello, conservatory Discords and group
   chats.
+
+## Not building (yet)
+From the v1 design (`docs/superpowers/specs/2026-12-06-live-practice-annotation-design.md`):
+- Ensemble/quartet sharing, teacher accounts, multiple users. v1 is one user
+  on one device.
+- Theory and history context, the "Ask" search, and per-passage tempo
+  presets (these exist only in the clickable prototype).
+- Listening to the playing itself (pitch, intonation, rhythm). The AI
+  listens to speech, not to the music.
+- A native iPad app.
+
+## Riskiest assumption
+That the AI can tell an instruction about the score from everything else a
+musician says while practicing (counting, self-talk, "ugh, again") well
+enough that the popups help instead of interrupt. A noisy popup stream is
+worse than no feature. Measured so far only with the keyword-rule mock (see
+TEST_LOG.md); still needs real practice audio and the Claude extractor.

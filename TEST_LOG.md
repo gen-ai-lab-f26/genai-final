@@ -1,0 +1,52 @@
+# TEST_LOG.md: baseline, checks, testers, fixes
+
+Log as you go. A check you ran beats a check you planned. Never invent a result, a tester or a quote, and label anything simulated or synthetic.
+
+## 1. Baseline
+
+*The easy option your product has to beat: doing it by hand, or pasting it into a plain AI chat.*
+
+- **Baseline we used:** [Not run yet. Planned: pencil marks plus a notes app, or a lesson transcript pasted into a plain AI chat and asked "which of these are instructions, and at which bar?"]
+- **Model or tool:** [Fill in once the baseline is run]
+
+## 2. Checks (at least five, one meant to break it)
+
+All five were run with the code in `app/` (re-checked Dec 8; unit tests: 39 passed, 4 skipped). Commands are in `app/README.md`. Inputs are synthetic or public-domain fixtures, labelled below.
+
+**Important:** checks 3 and 4 used the **keyword-rule mock** extractor (`src/lib/extract/rules.ts`), not Claude, because no `ANTHROPIC_API_KEY` was set. The Claude numbers are still to be measured.
+
+| # | Check | Input | Baseline result | Our result | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Measures found on printed parts match hand counts (`npm run detect:report`) | 6 public-domain scores engraved with Verovio (violin, viola, cello, piano), 12 pages, hand-counted in `fixtures/scores/expected.json` | [not run] | 12/12 pages exact (all systems match) | Piano pages flag narrow key-change boxes for a check instead of guessing |
+| 2 | A phone scan doesn't fail silently | Simulated skewed phone scan of a Beethoven violin page (`make_scan.py`), 40 measures | [not run] | 39/40 measures found; all 10 systems flagged "skewed scan" | The one miss is visible to the user, which is what the design asks for |
+| 3 | Instructions become proposals; non-instructions stay silent (`npm run eval:extract`) | Tuning set: 57 written utterances, 24 of them negatives (counting, self-talk) | [not run] | Mock: 24/24 negatives silent, 100% popup precision, 94% recall at threshold 0.6 | Synthetic text, not real audio. Misses: "third finger", "accent the second beat" (no measure said) |
+| 4 | Same, on a held-out set never used for tuning (`--set extraction-holdout`) | 20 written utterances, 8 negatives | [not run] | Mock: 8/8 negatives silent, 80% precision, 67% recall | Worse than on the tuning set: relative phrasing ("this one up-bow", "and staccato on the same notes") is missed |
+| 5 | Meant to break it: kill the browser mid-recording (`e2e/m3-recording.spec.ts`) | Fake mic (espeak-ng speech over a synthesized violin line), browser SIGKILLed 13 s into a session, then relaunched | [not run] | 12.1 s of audio recovered, 0.9 s lost | Re-run Dec 8 on commit `756b1c0`: "killed at 13.0 s; stored 12.1 s in 4 chunks, decodes to 12.1 s; lost 0.9 s". Session is closed from what was stored and marked "recovered" |
+
+## 3. Outside testers (2–3, no coaching)
+
+*People outside your team. Hand it over, stay quiet, and write down what happens.*
+
+| Tester (role, not name) | Date | What they tried | Where they got stuck | What we changed |
+| --- | --- | --- | --- | --- |
+| [Not run yet] | | | | |
+| | | | | |
+| | | | | |
+
+## 4. One real failure, and the fix
+
+- **What broke:** Piano (grand-staff) scores came out as one box per staff, with each hand on its own line. Real barlines were rejected as stems because they run from one staff into the next.
+- **How we found it:** Running measure detection on piano scores (Joplin, *Maple Leaf Rag*; Clara Schumann, Polonaise op. 1 no. 1). [Add who noticed it, and when.]
+- **What we changed:** Staves joined by a line at their left edge are now grouped into one system, and a barline must run unbroken from the top staff to the bottom one (commit `5cf2a9c`). For LilyPond engravings and old scans, where image analysis still split the hands, we added a trained measure detector (MeasureDetector, converted to ONNX) and use it line by line where it fits better (commit `e5ebdb0`).
+- **How we checked the fix:** The two piano scores were added to the fixtures with answer keys; unit tests, `npm run detect:report` (all 5 piano pages exact) and an in-browser e2e test on a Rachmaninoff LilyPond score.
+
+## 5. Known limits
+
+*What it still can't do, or does badly. Say it before someone else finds it.*
+
+- **No result yet with Claude or real speech-to-text.** Every extraction number above is the keyword mock on written sentences. The end-to-end test uses synthetic speech (espeak-ng) over a synthesized violin, not a real instrument in a real room.
+- **Relative references are weak.** "This one", "the same notes", "from the pickup" without a number are often missed or need the user to pick the measure.
+- **Scans are rough.** A skewed phone scan loses measures and flags every system; real phone photos (curved pages, shadows) have not been tried.
+- **Single user, single device.** Everything is stored in the browser (IndexedDB). No sharing with a teacher or quartet, no sync, no backup.
+- **Not built yet:** theory/history context, the "Ask" search, per-passage tempo presets (prototype only); placing a mark on a specific note (v1 places by measure).
+- **Long sessions on iPad/iOS Safari** (storage quota, backgrounding) haven't been tested.

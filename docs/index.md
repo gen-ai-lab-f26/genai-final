@@ -1,0 +1,84 @@
+# Stand
+
+<!-- This file is your Product Page. Replace everything in [brackets] with your own words.
+     Your page updates about a minute after you commit. Never put an API key here: this page is public. -->
+
+For conservatory string players: say a marking out loud while you practice, approve it with one tap, and it's pencilled onto your score at the right bar.
+
+[See it work](#see-it-work) · [Try it: add a link to a hosted app, or delete this] · [Code](https://github.com/gen-ai-lab-f26/genai-final)
+
+## Who it's for
+
+**The person:** [Real name], a [year] [instrument] student at [conservatory] who plays in a student string quartet and has weekly private lessons.
+
+**Today:** Scores live in forScore or on paper, the metronome and tuner in another app, practice notes in a notebook or the Notes app. A teacher gives 15–30 specific instructions in a lesson, and the student remembers maybe a third. Marking the part by hand means stopping to find the pencil and the bar.
+
+**With Stand:** They open the piece, press Start practice and play. When they say "bar 12, third finger on the D", a small card slides into the corner. One tap approves it, and the fingering appears on that bar of the score. The recording keeps going, and later they can jump back to the moment each mark was spoken.
+
+## See it work
+
+![Stand during a practice session: three approved marks on the etude (a fingering and pp in bar 3, a down-bow in bar 4), and an approval card for a text note in bar 5](demo.png)
+
+*Screenshot from the working app in mock mode (no API keys): the "speech" was typed into the stand-in box, and the score is a synthetic test etude.*
+
+[Watch our 90-second demo video: add the link]
+
+## How it works
+
+1. **In:** a PDF of the part, and the microphone while you practice.
+2. **The AI:** speech-to-text (Deepgram) transcribes what you say; Claude reads the last 30 seconds of transcript plus the score's structure and, only if it hears an instruction about the score, proposes one mark (fingering, dynamic, bowing, articulation or a text note) at a measure. Claude vision also reads printed measure numbers and rehearsal letters off the page.
+3. **What code checks:** image analysis (and a trained measure detector for piano and scans) finds every measure box; numbering runs across pages and flags systems where counts and printed numbers disagree; proposals under a confidence threshold are dropped; a mark whose bar can't be resolved can't be approved until you pick one; audio is saved in 3-second chunks so a crash loses seconds, not the session.
+4. **Where a person approves:** every proposal goes through a corner card (Approve / Edit / Reject). Nothing touches the score without a tap. Anything left unanswered goes to a review list at the end.
+5. **Out:** marks drawn on the score in notation font, kept after reload, each linked to the moment in the recording where it was said.
+
+## Evidence
+
+Baseline: [not run yet: pencil plus a notes app, or a transcript pasted into a plain AI chat]. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/genai-final/blob/main/TEST_LOG.md). The extraction checks below used a keyword-rule stand-in, not Claude, and synthetic inputs.
+
+| Check | Baseline | Stand |
+| --- | --- | --- |
+| Measures found on 12 printed pages match hand counts | [not run] | Pass (12/12 pages) |
+| A skewed phone scan doesn't fail silently | [not run] | Pass (39/40 measures, every system flagged) |
+| Instructions proposed, counting and self-talk ignored (57 sentences) | [not run] | Pass (24/24 negatives silent, 94% recall) |
+| Same, held-out set (20 sentences) | [not run] | Partial (8/8 negatives silent, 67% recall) |
+| Meant to break it: kill the browser mid-recording | [not run] | Pass (0.9 s of audio lost) |
+
+### Outside testers
+
+[What two or three people outside your team did when you handed it over without coaching, and where they got stuck. Not run yet.]
+
+### What broke, and what we changed
+
+Piano scores came out with each hand as its own line, because barlines that run from one staff into the next were taken for note stems. We now group staves joined at the left edge into one system and require a barline to cross the whole system, and for LilyPond engravings and old scans we added a trained measure detector. Both piano test scores now match their hand counts on every page.
+
+## What it costs
+
+**Per run:** about $0.30–0.55 for an hour-long lesson or practice session, estimated from published speech-to-text and Claude prices, not yet measured. Transcription is most of it.
+
+**At 50 users:** [Your estimate for a week of real use. INTENT.md's heavy-use figure is about 6 sessions a week per user, which would be roughly 300 sessions and $90–165 a week.]
+
+## Our call
+
+**[Ready for real users / Needs another round / Stop here]**
+
+[Two or three sentences on why, pointing to your evidence.]
+
+## Build log
+
+### Ideation & build studio · November 24
+
+Wrote INTENT.md: one workspace per piece for conservatory string players, with lessons and rehearsals captured and turned into marks on the score. [What you learned in class.]
+
+### Build studio · December 1
+
+Built a clickable prototype of the whole workspace (score, metronome/tuner, notes, AI context, "Ask"), simulated with no AI behind it. [What your outside testers found.]
+
+### Final demo · December 8
+
+Shipped a working v1 of the core loop as a Next.js app: PDF upload with measure detection and a correction tool, chunked recording with crash recovery, live transcription, Claude extraction with an eval, the approval card, marks drawn on the score, and session playback that jumps to each mark. Next: [run it with Claude and real practice audio, put it in front of outside testers, then ensemble sharing].
+
+## Who did what
+
+[Name: what they owned. One line each.]
+
+Models and tools used: Claude Code (for building); in the app, Claude (annotation extraction and reading printed measure numbers), Deepgram nova-3 (speech-to-text), MeasureDetector (trained measure detection, MIT); Next.js, pdf.js, IndexedDB, Bravura music font, Playwright and Vitest.
