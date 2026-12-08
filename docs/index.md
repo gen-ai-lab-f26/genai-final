@@ -76,7 +76,7 @@ For one player, the core loop works: measures were found exactly on all 12 print
 
 ### Ideation & build studio · November 24
 
-Wrote INTENT.md: one workspace per piece for conservatory string players, with lessons and rehearsals captured and turned into marks on the score. [What you learned in class.]
+Wrote INTENT.md: one workspace per piece for conservatory string players, with lessons and rehearsals captured and turned into marks on the score. Working through who it's for, the biggest cost of marking by hand turned out not to be solo practice but rehearsal: in an orchestra, everyone has to stop and put their instrument down to mark the same thing, and some people forget. That rehearsal became the real use case.
 
 ### Build studio · December 1
 
