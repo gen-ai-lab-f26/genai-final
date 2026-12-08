@@ -31,6 +31,8 @@ All five were run with the code in `app/` (re-checked Dec 8; unit tests: 39 pass
 
 *People outside your team. Hand it over, stay quiet, and write down what happens.*
 
+Neither tester was coached: each got the prototype or app with no walkthrough or instructions, and we only watched and took notes.
+
 | Tester (role, not name) | Date | What they tried | Where they got stuck | What we changed |
 | --- | --- | --- | --- | --- |
 | Cellist, NYU Steinhardt, Class of 2028 | Dec 5 | Clicked through the prototype (`prototype/index.html`), a mockup with no AI behind it | Measures need to be numbered so a player can say a bar out loud instead of pointing or writing it in, as they usually would | Every measure is now numbered on the score, with the numbers checked in the Measures panel (v1 app, Dec 6) |
