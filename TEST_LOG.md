@@ -6,10 +6,8 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 
 *The easy option your product has to beat: doing it by hand, or pasting it into a plain AI chat.*
 
-- **Baselines we used:**
-  1. **Plain AI chat** (run Dec 8, checks 1–4). We gave the same inputs to a plain Claude chat (Sonnet, the same model family the app uses) with no app prompt and no tools. For checks 3–4 it got the 77 sentences pasted in as one list, plus the part's layout a musician would type (pickup, bars 1–52, the long rest, letters A and B). For checks 1–2 it got each page as an image and the question "how many measures are in each line?". It ran blind: it saw only the inputs, never the answer keys. Prompts, answers and the scoring script are in `app/fixtures/baseline/`.
-  2. **Pencil**, which is what string players do today. The player stops, puts the instrument down, finds the bar and writes. In an orchestra rehearsal everyone does that at once, and some forget. **Not timed yet.**
-- **Model or tool:** Claude Sonnet in a plain chat; pencil and paper
+- **Baseline we used:** a plain AI chat (run Dec 8, checks 1–4). We gave the same inputs to a plain Claude chat (Sonnet, the same model family the app uses) with no app prompt and no tools. For checks 3–4 it got the 77 sentences pasted in as one list, plus the part's layout a musician would type (pickup, bars 1–52, the long rest, letters A and B). For checks 1–2 it got each page as an image and the question "how many measures are in each line?". It ran blind: it saw only the inputs, never the answer keys. Prompts, answers and the scoring script are in `app/fixtures/baseline/`.
+- **Model or tool:** Claude Sonnet in a plain chat
 
 ## 2. Checks (at least five, one meant to break it)
 

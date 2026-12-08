@@ -33,7 +33,7 @@ For conservatory string players: say a marking out loud while you practice, appr
 
 ## Evidence
 
-Baseline: the same inputs given to a plain AI chat (Claude, no app prompt, run blind against the answer keys). It understood the sentences and counted the measures about as well as Stand. Where Stand differs is what happens around that: it listens live, knows where each bar is on the page, and puts the approved mark there. (Our other baseline, a pencil, hasn't been timed yet.) The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/genai-final/blob/main/TEST_LOG.md). The extraction checks below used a keyword-rule stand-in, not Claude, and synthetic inputs.
+Baseline: the same inputs given to a plain AI chat (Claude, no app prompt, run blind against the answer keys). It understood the sentences and counted the measures about as well as Stand. Where Stand differs is what happens around that: it listens live, knows where each bar is on the page, and puts the approved mark there. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/genai-final/blob/main/TEST_LOG.md). The extraction checks below used a keyword-rule stand-in, not Claude, and synthetic inputs.
 
 | Check | Baseline | Stand |
 | --- | --- | --- |
