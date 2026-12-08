@@ -77,6 +77,12 @@ attention on the music instead of on bookkeeping.
   and on your bandmates' parts.
 - **It has shared state.** A quartet needs one agreed version of its
   decisions. A chatbot conversation belongs to one person.
+- **What our baseline showed.** When we pasted the same 77 practice
+  sentences into a plain AI chat, it understood them about as well as our
+  extractor (see TEST_LOG.md). The chat could also count measures from a photo
+  of the page. So the gain isn't in understanding sentences. It comes from not
+  having to record, transcribe and paste, from the mark landing on the right
+  spot of the page, and from approving it with one tap mid-practice.
 - **Less prompting, more playing.** The point is to reduce what the musician
   has to think about outside the music. A chatbot needs you to know what to
   ask; this has the context and puts things where they go.
@@ -98,25 +104,31 @@ the theory and history insights correct**.
   and ship it once capture and consolidation work.
 
 ## Cost per run
-One run = one hour-long lesson or rehearsal.
+One run = one hour of recorded practice, lesson or rehearsal. These are
+estimates from how the app calls each service and their list prices, not a
+bill.
 
-| Step | Assumption | Cost |
+| Step | How the app uses it | Per hour |
 |---|---|---|
-| Transcription | 60 min × ~$0.003–0.006/min (typical speech-to-text rate; **verify against your provider**) | ~$0.18–0.36 |
-| Extraction (Claude Opus 5.5, $4 / $20 per 1M tokens) | ~15k tokens in (transcript + score structure), ~2k out, plus some thinking | ~$0.10–0.15 |
-| Theory/history context (optional) | a few short calls, ~5k in / 1k out | ~$0.04 |
-| **Total per run** | | **~$0.30–0.55** |
+| Speech-to-text (Deepgram nova-3, streaming) | Billed for every minute streamed, including minutes spent playing, not talking | $0.37–0.54 |
+| Annotation extraction (Claude Sonnet 5.5, $2 / $10 per 1M tokens) | One call each time the player stops talking: ~3,000 tokens in (instructions, last 30 s of transcript, score layout), ~150 out, ≈ $0.0075 a call; 30–90 calls an hour | $0.23–0.68 |
+| Reading printed measure numbers (Claude vision) | Once per score at upload, not per session | a few cents per score |
+| **Total per run** | | **~$0.60–1.20** |
 
-- Using Claude Sonnet 5.5 ($2 / $10 per 1M) for extraction cuts that line to
-  ~$0.05. Transcription, not the LLM, is the largest cost.
-- At ~6 runs a week per user (lessons + rehearsals), ~26 runs/month, that's
-  roughly **$8–14/month per user** in heavy use. Most students will record
-  fewer sessions, so typical cost is lower.
-- That supports something like a $15–20/month subscription (or a discounted
-  student plan) with a margin. Unlimited recording at a lower price would need
-  cheaper transcription or a cap on hours.
-- Model prices are Anthropic first-party API rates as of Nov 2026.
-  Transcription pricing still needs checking before submitting.
+**AI and hosting per month for 50 users:**
+
+| | Assumption | Per month |
+|---|---|---|
+| AI (speech-to-text + Claude) | 50 users × ~3 recorded hours a week ≈ 650 hours a month × $0.60–1.20 | ~$390–780 |
+| Hosting | One small always-on server for the Next.js app and the measure detector (~114 MB model, needs 1–2 GB RAM). Audio and scores stay in each user's browser, and speech goes from the browser straight to Deepgram, so there is no storage or media bandwidth to pay for | ~$10–25 |
+| **Total** | | **~$400–800 (~$8–16 per user)** |
+
+- A $15/month plan from 50 users brings in $750, so this roughly breaks even
+  at heavy use and makes money at typical use (fewer recorded hours).
+- Two changes in the code would cut the AI bill: cache the fixed part of the
+  Claude prompt, and only stream audio to speech-to-text while someone is
+  talking. Speech-to-text, not Claude, is the bigger line.
+- Prices: Anthropic and Deepgram list prices as of December 2026.
 
 ## First 50 users
 - **Teachers are the multiplier.** One studio teacher = 10–15 students. Get 3

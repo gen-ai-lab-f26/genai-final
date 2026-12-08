@@ -1,0 +1,354 @@
+{
+ "1": [
+  {
+   "type": "fingering",
+   "measure": 34,
+   "content": "3 on D"
+  }
+ ],
+ "2": [
+  {
+   "type": "dynamic",
+   "measure": 12,
+   "content": "subito p (note: bar 12 is inside the 11-22 multi-bar rest)"
+  }
+ ],
+ "3": [
+  {
+   "type": "bowing",
+   "measure": null,
+   "content": "up-bow on pickup into B"
+  }
+ ],
+ "4": [
+  {
+   "type": "text",
+   "measure": 23,
+   "content": "listen to the cello"
+  }
+ ],
+ "5": [
+  {
+   "type": "articulation",
+   "measure": 40,
+   "content": "spiccato"
+  }
+ ],
+ "6": [
+  {
+   "type": "bowing",
+   "measure": 12,
+   "content": "hooked bowing (note: bar 12 is inside the 11-22 multi-bar rest)"
+  }
+ ],
+ "7": [
+  {
+   "type": "dynamic",
+   "measure": 35,
+   "content": "crescendo"
+  }
+ ],
+ "8": [
+  {
+   "type": "fingering",
+   "measure": 7,
+   "content": "4th finger instead of open E"
+  }
+ ],
+ "9": [
+  {
+   "type": "dynamic",
+   "measure": 45,
+   "content": "f"
+  }
+ ],
+ "10": [
+  {
+   "type": "bowing",
+   "measure": 30,
+   "content": "down-bow on first note"
+  }
+ ],
+ "11": [
+  {
+   "type": "articulation",
+   "measure": 8,
+   "content": "accent on downbeat"
+  }
+ ],
+ "12": [
+  {
+   "type": "text",
+   "measure": 25,
+   "content": "retake"
+  }
+ ],
+ "13": [
+  {
+   "type": "bowing",
+   "measure": 34,
+   "content": "slur last two notes"
+  }
+ ],
+ "14": [
+  {
+   "type": "dynamic",
+   "measure": 23,
+   "content": "mf"
+  }
+ ],
+ "15": [
+  {
+   "type": "text",
+   "measure": 50,
+   "content": "less vibrato"
+  }
+ ],
+ "16": [
+  {
+   "type": "articulation",
+   "measure": 24,
+   "content": "tenuto on half note"
+  }
+ ],
+ "17": [
+  {
+   "type": "fingering",
+   "measure": 31,
+   "content": "2nd finger on A string"
+  }
+ ],
+ "18": [
+  {
+   "type": "dynamic",
+   "measure": 49,
+   "content": "pp"
+  }
+ ],
+ "19": [
+  {
+   "type": "articulation",
+   "measure": 3,
+   "content": "staccato"
+  }
+ ],
+ "20": [
+  {
+   "type": "text",
+   "measure": 28,
+   "content": "rit."
+  }
+ ],
+ "21": [
+  {
+   "type": "fingering",
+   "measure": 41,
+   "content": "1st finger extension"
+  }
+ ],
+ "22": [
+  {
+   "type": "bowing",
+   "measure": 6,
+   "content": "up-bow"
+  }
+ ],
+ "23": [
+  {
+   "type": "dynamic",
+   "measure": 38,
+   "content": "fp"
+  }
+ ],
+ "24": [
+  {
+   "type": "bowing",
+   "measure": 9,
+   "content": "down-bow"
+  },
+  {
+   "type": "bowing",
+   "measure": 10,
+   "content": "up-bow"
+  }
+ ],
+ "25": [
+  {
+   "type": "dynamic",
+   "measure": 42,
+   "content": "diminuendo"
+  }
+ ],
+ "26": [
+  {
+   "type": "bowing",
+   "measure": 0,
+   "content": "up-bow"
+  }
+ ],
+ "27": [
+  {
+   "type": "fingering",
+   "measure": null,
+   "content": "3rd finger"
+  }
+ ],
+ "28": [
+  {
+   "type": "dynamic",
+   "measure": 44,
+   "content": "diminuendo"
+  }
+ ],
+ "29": [
+  {
+   "type": "dynamic",
+   "measure": 47,
+   "content": "subito f"
+  }
+ ],
+ "30": [
+  {
+   "type": "bowing",
+   "measure": 0,
+   "content": "up-bow"
+  }
+ ],
+ "31": [
+  {
+   "type": "articulation",
+   "measure": null,
+   "content": "accent on beat 2"
+  }
+ ],
+ "32": [
+  {
+   "type": "fingering",
+   "measure": 51,
+   "content": "4th finger"
+  }
+ ],
+ "33": [
+  {
+   "type": "text",
+   "measure": 52,
+   "content": "hold it"
+  }
+ ],
+ "34": [],
+ "35": [],
+ "36": [],
+ "37": [],
+ "38": [],
+ "39": [],
+ "40": [],
+ "41": [],
+ "42": [],
+ "43": [],
+ "44": [],
+ "45": [],
+ "46": [],
+ "47": [],
+ "48": [],
+ "49": [],
+ "50": [],
+ "51": [],
+ "52": [],
+ "53": [],
+ "54": [],
+ "55": [],
+ "56": [],
+ "57": [],
+ "58": [
+  {
+   "type": "fingering",
+   "measure": 25,
+   "content": "open A string"
+  }
+ ],
+ "59": [
+  {
+   "type": "text",
+   "measure": 37,
+   "content": "sul tasto"
+  }
+ ],
+ "60": [
+  {
+   "type": "dynamic",
+   "measure": 43,
+   "content": "mp"
+  }
+ ],
+ "61": [
+  {
+   "type": "bowing",
+   "measure": 26,
+   "content": "down-bow"
+  }
+ ],
+ "62": [
+  {
+   "type": "text",
+   "measure": 33,
+   "content": "pizz."
+  }
+ ],
+ "63": [
+  {
+   "type": "fingering",
+   "measure": 2,
+   "content": "2nd finger on E"
+  }
+ ],
+ "64": [
+  {
+   "type": "dynamic",
+   "measure": 48,
+   "content": "sfz on high note"
+  }
+ ],
+ "65": [
+  {
+   "type": "bowing",
+   "measure": 5,
+   "content": "slur ends here"
+  }
+ ],
+ "66": [
+  {
+   "type": "text",
+   "measure": 23,
+   "content": "breathe before the entrance"
+  }
+ ],
+ "67": [
+  {
+   "type": "dynamic",
+   "measure": 39,
+   "content": "ff"
+  }
+ ],
+ "68": [
+  {
+   "type": "bowing",
+   "measure": null,
+   "content": "up-bow"
+  }
+ ],
+ "69": [
+  {
+   "type": "articulation",
+   "measure": 27,
+   "content": "staccato"
+  }
+ ],
+ "70": [],
+ "71": [],
+ "72": [],
+ "73": [],
+ "74": [],
+ "75": [],
+ "76": [],
+ "77": []
+}

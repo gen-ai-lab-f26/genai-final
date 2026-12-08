@@ -1,0 +1,8 @@
+tuning   chat  strict: negatives silent 24/24, precision 47%, recall 47%
+tuning   chat  type+bar: negatives silent 24/24, precision 91%, recall 91%
+tuning   mock  strict: negatives silent 24/24, precision 100%, recall 94%
+tuning   mock  type+bar: negatives silent 24/24, precision 100%, recall 94%
+holdout  chat  strict: negatives silent 8/8, precision 33%, recall 33%
+holdout  chat  type+bar: negatives silent 8/8, precision 83%, recall 83%
+holdout  mock  strict: negatives silent 8/8, precision 80%, recall 67%
+holdout  mock  type+bar: negatives silent 8/8, precision 100%, recall 83%

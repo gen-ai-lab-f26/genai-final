@@ -33,15 +33,15 @@ For conservatory string players: say a marking out loud while you practice, appr
 
 ## Evidence
 
-Baseline: marking the part by hand with a pencil. It gets the marks down, but only after stopping and putting the instrument down, and only if the player remembers. We haven't timed it against Stand yet. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/genai-final/blob/main/TEST_LOG.md). The extraction checks below used a keyword-rule stand-in, not Claude, and synthetic inputs.
+Baseline: the same inputs given to a plain AI chat (Claude, no app prompt, run blind against the answer keys). It understood the sentences and counted the measures about as well as Stand. Where Stand differs is what happens around that: it listens live, knows where each bar is on the page, and puts the approved mark there. (Our other baseline, a pencil, hasn't been timed yet.) The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/genai-final/blob/main/TEST_LOG.md). The extraction checks below used a keyword-rule stand-in, not Claude, and synthetic inputs.
 
 | Check | Baseline | Stand |
 | --- | --- | --- |
-| Measures found on 12 printed pages match hand counts | [not run] | Pass (12/12 pages) |
-| A skewed phone scan doesn't fail silently | [not run] | Pass (39/40 measures, every system flagged) |
-| Instructions proposed, counting and self-talk ignored (57 sentences) | [not run] | Pass (24/24 negatives silent, 94% recall) |
-| Same, held-out set (20 sentences) | [not run] | Partial (8/8 negatives silent, 67% recall) |
-| Meant to break it: kill the browser mid-recording | [not run] | Pass (0.9 s of audio lost) |
+| Measures found on 12 printed pages match hand counts | 11/12 pages (counts only, no positions) | Pass (12/12 pages) |
+| A skewed phone scan doesn't fail silently | 40/40 measures | Pass (39/40 measures, every system flagged) |
+| Instructions proposed, counting and self-talk ignored (57 sentences) | 24/24 silent, 91% right type and bar | Pass (24/24 negatives silent, 94% recall) |
+| Same, held-out set (20 sentences) | 8/8 silent, 83% right type and bar | Partial (8/8 negatives silent, 67% recall) |
+| Meant to break it: kill the browser mid-recording | n/a (a chat doesn't record) | Pass (0.9 s of audio lost) |
 
 ### Outside testers
 
